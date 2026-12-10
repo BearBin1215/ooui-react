@@ -172,7 +172,7 @@ The tool slots demonstrate the forms in order: `bold` icon + text, `italic` icon
 A tool with a `popup` config becomes a popup tool: clicking it opens/closes a floating layer, and the tool shows an active state while the layer is open. The layer content comes from `popup.popupContent`, and its visibility can be controlled with `open` / `defaultOpen` / `onOpenChange`. `onSelect` still fires on every selection (independent of the toggling; adding `popup` doesn't disable it); the layer is fixed below the tool (above on a bottom toolbar), with `autoFlip` off by default and available to enable; `container` / `autoClose` / `position` are taken over by the tool and can't be overridden.
 
 :::warning Differences from OOUI
-Do not put popup tools inside `ListToolGroup` / `MenuToolGroup`: selecting the tool collapses the group panel and the popup anchor is invalidated with it — the original hides the layer, while here it still renders but ends up misplaced at the viewport's top-left corner. Put popup tools in a Bar group. {/* deviations: dev-popup-tool-in-list */}
+Put popup tools in a Bar group. Selecting a tool in a List or Menu group closes the panel and hides its anchor. This can misplace the popup in either implementation. {/* deviations: dev-popup-tool-in-list */}
 :::
 
 ```tsx preview
@@ -357,7 +357,7 @@ function App() {
 export default App;
 ```
 
-Compared to the original's same-named `promoteToBar`: the original also accepts tool-factory selectors (`{ group: '...' }`, `'*'`), while here tools are not registered through a factory and only explicit tool names are supported; the original only recomputes on window resize, while here any bar-width change (including container resizes) recomputes, and a changed promotable tool set triggers a width remeasure. {/* deviations: dev-toolbar-promote-to-bar */}
+`promoteToBar` accepts explicit tool names. A tool remounts when it moves into or out of the bar, which resets an uncontrolled popup to `defaultOpen` and can move focus away. Control `popup.open` outside the tool group to preserve its open state. {/* deviations: dev-toolbar-promote-to-bar */}
 
 ## Narrow mode and position
 
@@ -450,8 +450,6 @@ The full reference is in the tool-group components and the `ToolProps` type.
 - **In narrow mode the handle's tooltip always falls back to the effective `label`.** {/* deviations: dev-popuptoolgroup-title */}
 - **A panel that fills the container width is still height-clamped to the visible area with internal scrolling** (tools stay reachable). {/* deviations: dev-panel-maxheight */}
 - **The narrow-mode measurement baseline is remeasured when tool groups are added or removed**, so dynamic tool sets keep correct narrow detection. {/* deviations: dev-narrow-threshold-reset */}
-- **Tool promotion (`promoteToBar`) only accepts explicit tool names, and tools are remounted when the promoted set changes**: the original also accepts tool-factory selectors (`{ group }` / `'*'`) and moves existing DOM nodes, keeping uncontrolled popup state; here tools are not factory-registered, and when the promoted set changes an uncontrolled `popup.open` returns to `defaultOpen` and focus returns to the document. {/* deviations: dev-toolbar-promote-to-bar */}
-- **On a bottom toolbar (`position="bottom"`) the More / Fewer arrow directions are inverted compared to the original**; functionality is unaffected. {/* deviations: dev-listtoolgroup-icons */}
 
 ## See also
 

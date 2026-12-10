@@ -193,7 +193,7 @@ export default App;
 | `indicatorProps` | Extra props for the indicator element | `object` | — |
 | `...rest` | Native `div` props (`className`, `id`, `data-*`, etc.) passed straight to the root | `HTMLAttributes<HTMLDivElement>` | — |
 
-When `required` is true, this library also outputs `aria-required` on the native `<input>` (the original only writes the native `required` attribute). This covers the components that inherit from TextInput (MultilineTextInput, NumberInput and ComboBoxInput alike); non-text forms (Dropdown, Checkbox, Radio, SelectFile) do not output it.{/* deviations: dev-aria-required */}
+Setting `required` on TextInput, MultilineTextInput, NumberInput or ComboBoxInput also writes `aria-required="true"` or `"false"` on the native input. Omitting `required` omits the ARIA attribute. {/* deviations: dev-aria-required */}
 
 ## See also
 

@@ -12,9 +12,9 @@ const OPTIONS = [
 const getInput = (screen: { container: Element }, value: string) =>
   getRoot(screen).querySelector<HTMLInputElement>(`input[value="${value}"]`)!;
 const getOption = (screen: { container: Element }, name: string) =>
-  [...getRoot(screen).querySelectorAll<HTMLElement>("[role=checkbox]")].find(
-    (option) => option.textContent === name,
-  )!;
+  [
+    ...getRoot(screen).querySelectorAll<HTMLElement>(".oo-ui-checkboxMultioptionWidget"),
+  ].find((option) => option.textContent === name)!;
 
 /**
  * CheckboxMultiselectInput（对齐原版OO.ui.CheckboxMultiselectInputWidget）的浏览器渲染约定：
@@ -76,7 +76,7 @@ it("组禁用：根与全部选项输出禁用态，点击不提交", async () =
   const root = getRoot(screen);
   expect(root).toHaveClass("oo-ui-widget-disabled");
   expect(root).toHaveAttribute("aria-disabled", "true");
-  for (const option of root.querySelectorAll("[role=checkbox]")) {
+  for (const option of root.querySelectorAll(".oo-ui-checkboxMultioptionWidget")) {
     expect(option).toHaveClass("oo-ui-widget-disabled");
   }
   getOption(screen, "甲").dispatchEvent(

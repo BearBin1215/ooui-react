@@ -43,7 +43,7 @@ export default App;
 
 ## Inline controls
 
-When the field control is a span-rooted inline control (such as `CheckboxInput` or `ButtonInput`), pass `fieldInline` so the input wrapper renders as a `span`. Passing it wrongly has no visual consequence (the theme CSS normalizes both wrappers' layout); it only keeps the DOM shape aligned with the original. {/* deviations: dev-fieldinline */}
+Pass `fieldInline` for inline controls such as `CheckboxInput` and `ButtonInput`. It makes both field wrappers `span` elements. Both default to `div`. {/* deviations: dev-fieldinline */}
 
 ## API
 
@@ -52,7 +52,7 @@ Inherits all [FieldLayout](../field-layout/index.mdx) props (`label` / `align` /
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
 | `button` | The button control beside the field | `ReactNode` | — |
-| `fieldInline` | Whether the field control is a span-rooted inline control (decides the input wrapper: `span` vs `div`) | `boolean` | `false` |
+| `fieldInline` | Whether to wrap the field and the input in `span` elements | `boolean` | `false` |
 
 ## See also
 

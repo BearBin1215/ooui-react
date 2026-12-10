@@ -126,7 +126,6 @@ export default App;
 - Every option's native `<input type="checkbox">` is in the Tab order; ↑↓←→ are an in-group shortcut — they move focus **cyclically between non-disabled items** (unlike `RadioSelect`, they only move focus and **do not select directly**), and Space toggles the current item.
 - A Shift+click range starts from the item last clicked (or last toggled with Space).
 - `onChange`'s second argument is the native `change` event that triggered this change.
-- Option roots carry `role='checkbox'` and `aria-checked` (the original's option roots have no role and express selection only via a class), so screen readers can read each option's state directly. {/* deviations: dev-multioption-role */}
 
 ## API
 

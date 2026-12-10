@@ -34,7 +34,7 @@ export default App;
 
 ## Alignment
 
-`align` decides how the label and control are laid out: `left` (default, label on the left), `right` (label on the right), `top` (label above), and `inline` (label and control on the same line, commonly for checkboxes and radios). Passing `inline` is not auto-downgraded (the original falls back to `top` when the field root element isn't a `span`); make sure the field root element is inline before passing it. {/* deviations: dev-fieldlayout-inline */}
+`align` accepts `left`, `right`, `top` and `inline`, and defaults to `left`. For inline controls such as checkboxes, pass both `align="inline"` and `fieldInline`. For block controls, choose a layout such as `top`. The library renders the alignment you specify. {/* deviations: dev-fieldlayout-inline */}
 
 ```tsx preview
 import { CheckboxInput, FieldLayout, TextInput } from "ooui-react";
@@ -48,7 +48,7 @@ function App() {
       <FieldLayout label="Label on top" align="top">
         <TextInput />
       </FieldLayout>
-      <FieldLayout label="Inline (checkbox)" align="inline">
+      <FieldLayout label="Inline (checkbox)" align="inline" fieldInline>
         <CheckboxInput defaultChecked />
       </FieldLayout>
     </div>
@@ -112,6 +112,7 @@ export default App;
 | `label` | Label content | `ReactNode` | — |
 | `invisibleLabel` | Label visually hidden (kept as accessible name) | `boolean` | `false` |
 | `align` | Label alignment | `'left' \| 'right' \| 'top' \| 'inline'` | `'left'` |
+| `fieldInline` | Wraps the field in a `span` when true and a `div` otherwise | `boolean` | `false` | {/* deviations: dev-fieldinline */}
 | `title` | Tooltip text for the label (goes on the label element) | `string` | — |
 | `disabled` | Adds a disabled style class to the layout (not passed to the control) | `boolean` | `false` |
 | `...rest` | Native `div` props (`className`, `id`, `data-*`, etc.) passed straight to the root | `HTMLAttributes<HTMLDivElement>` | — |

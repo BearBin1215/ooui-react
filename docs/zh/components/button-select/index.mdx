@@ -61,13 +61,15 @@ export default App;
 
 ## 键盘
 
+组本身获得焦点时，如果没有选中项，会选中首个可用项。
+
 点击选项后焦点自动收进整组（略优于原版：原版点击后焦点留在原处，方向键不响应），↑↓←→ 随即在非禁用项间**环绕移动并直接改选**，Enter 重申当前项；也可以按 Tab 让焦点进入整组。这是“直选族”（与 [TabSelect](../tab-select/index.mdx)、[RadioSelect](../radio-select/index.mdx) 相同）的键盘模型。
 
 ## API
 
 | 属性 | 描述 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `options` | 选项集（**必填**），每项含 `value` 与 `children`（文本），可选 `icon` / `indicator` / `flags` / `framed` / `disabled` | `ButtonSelectOptionProps[]` | — |
+| `options` | 选项集（**必填**），每项含 `value` 与 `children`（文本），可选 `icon` / `indicator` / `flags` / `framed` / `size` / `disabled` | `ButtonSelectOptionProps[]` | — |
 | `value` | 当前选中值（受控） | `string \| number` | — |
 | `defaultValue` | 非受控初始选中值 | `string \| number` | — |
 | `onChange` | 选中值变更回调（值优先） | `ChangeHandler<string \| number>` | — |

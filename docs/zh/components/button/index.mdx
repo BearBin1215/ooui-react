@@ -105,7 +105,7 @@ export default App;
 ```
 
 :::warning 安全提示
-本组件不对 `href` 做 URL 净化（越过原版的 `OO.ui.isSafeUrl`），React 在运行期也不拦截 `javascript:` 一类危险协议。来源不可信的链接（如由用户输入拼接）必须先自行校验协议，否则构成 XSS；需要组件层净化时可用导出的方法 `sanitizeUrl`。{/* deviations: dev-safe-url */}
+`href` 会直接传给 React。React 18 对 `javascript:` 仅在开发构建中告警，React 19 会拦截该协议。两者都不提供协议白名单，请先校验不可信的链接，或调用 `sanitizeUrl`。 {/* deviations: dev-safe-url */}
 :::
 
 ## 禁用
@@ -145,6 +145,7 @@ export default App;
 | `indicator` | 后置指示器 | `'up' \| 'down' \| 'clear' \| 'required'` | — |
 | `flags` | 附加标志（色彩与按钮专属形态） | `ButtonFlag \| ButtonFlag[]` | `[]` |
 | `framed` | 是否带边框 | `boolean` | `true` |
+| `size` | 有边框按钮的尺寸，由 OOUI 主题提供样式 | `'small' \| 'medium' \| 'large'` | `'medium'` |
 | `active` | 是否为激活状态 | `boolean` | `false` |
 | `invisibleLabel` | 标签视觉隐藏（保留可访问名称） | `boolean` | `false` |
 | `disabled` | 是否禁用（含所属 `ButtonGroup` 的组禁用） | `boolean` | `false` |

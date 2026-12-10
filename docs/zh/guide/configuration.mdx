@@ -35,7 +35,7 @@ root.render(
 
 `getPortalContainer` 决定浮层（下拉菜单、弹出面板、`Popup`）挂载到哪个容器。默认挂载到 `document.body`；**弹窗内的浮层**挂载到该弹窗的容器，随弹窗一起层叠与隔离。
 
-配置该项后始终以它为准——包括弹窗内的浮层，此时浮层不再随弹窗被隔离，层叠交给容器自行承担。容器不应建立新的定位上下文（浮层按页面坐标绝对定位）。{/* deviations: dev-float-portal */}
+通过 `getPortalContainer(trigger)` 可按锚点选择容器，也可用嵌套的 Provider 为子树配置容器。容器须兼容基于页面坐标的绝对定位。在弹窗内自定义容器时，请检查它是否会被弹窗隔离。 {/* deviations: dev-float-portal */}
 
 ## 移动端形态
 
@@ -125,7 +125,7 @@ export default App;
 
 ### 支持的语言
 
-语言包与原版 OOUI `dist/i18n` 的语种对应，共 222 个，按 MediaWiki 语言代码引入（`ooui-react/locales/<代码>`），语言包按需引入、互不牵连产物体积。`en` 是内建默认基线、始终随主产物，不需要引入；语言包缺的键逐键回落英文默认。
+语言包与原版 OOUI `dist/i18n` 的语种对应，共 223 个，按 MediaWiki 语言代码引入（`ooui-react/locales/<代码>`），语言包按需引入、互不牵连产物体积。`en` 是内建默认基线、始终随主产物，不需要引入；语言包缺的键逐键回落英文默认。
 
 上游对本库用到的消息无译文的语种（`crh-cyrl` / `crh-latn` / `vo`）与翻译说明语种 `qqq` 未引入，全部语言代码见安装目录下的 `ooui-react/dist/locales/`。
 

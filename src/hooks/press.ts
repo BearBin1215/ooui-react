@@ -311,6 +311,8 @@ export function useOptionDrag<T extends string | number>({
     if (disabled || e.button !== 0) {
       return;
     }
+    // 上次手势可能在窗口外松开。先撤下它的 document 监听，再开始当前拖拽。
+    cleanupDragRef.current?.();
     setPressed(true);
     // 重置上一次拖拽的残留状态（原版selecting同样存在丢失mouseup后的残留缺陷，此处有意改良）
     selectingRef.current = null;

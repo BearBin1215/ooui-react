@@ -85,7 +85,7 @@ export default App;
 
 | 属性 | 描述 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `options` | 选项集，每项含 `value` 与 `children`（选项文本），支持 `disabled` | `RadioSelectInputOptionProps[]` | — |
+| `options` | 选项集，每项含 `value` 与 `children`（选项文本），支持 `disabled` 和 `flags` | `RadioSelectInputOptionProps[]` | — |
 | `value` | 当前选中值（受控，传入后即进入受控模式） | `string \| number` | — |
 | `defaultValue` | 非受控初始选中值 | `string \| number` | — |
 | `onChange` | 选中值变化回调（第二参数为 radio 原生 change 事件，点击改选时携带；键盘改选与聚焦自动选中对应原版的静默更新，无事件） | `ChangeHandler<string \| number, HTMLInputElement>` | — |

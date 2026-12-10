@@ -1,7 +1,7 @@
 import { useRef, forwardRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
-import { Select, type SelectInternalProps } from "../Select";
+import { SelectBase, type SelectInternalProps } from "../Select";
 import { elementHiddenClasses } from "../../mixins";
 import {
   useAnchoredPanelLayout,
@@ -110,7 +110,7 @@ export const MenuSelect = forwardRef<HTMLDivElement, MenuSelectProps>(
     );
 
     return createPortal(
-      <Select
+      <SelectBase
         {...rest}
         id={menuId}
         options={options}
@@ -123,6 +123,7 @@ export const MenuSelect = forwardRef<HTMLDivElement, MenuSelectProps>(
         // 焦点归属元素的管理期随菜单显隐开合（对齐原版MenuSelectWidget.toggle：
         // 打开时指向选中/高亮项、关闭时移除aria-activedescendant）
         focusOwnerActive={open || screenReaderMode}
+        scrollEnabled={open && !!layout && !layout.outOfView}
         className={clsx(classes, elementHiddenClasses(layout?.outOfView))}
         // dir取锚点有效方向（RTL站点/Provider.dir配置下菜单文本方向正确）
         dir={layout?.dir}

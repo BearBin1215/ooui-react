@@ -58,7 +58,6 @@ The following original capabilities are intentionally not implemented, indexed b
 | `config.input` on `LabelWidget` | Use `htmlFor` for fields with an id, otherwise let FieldLayout wire the association, see [Label](../components/label/index.mdx) |
 | `ActionSet.static.specialFlags` subclass override | Special actions are fixed to `safe` / `primary`; declare them via `flags` |
 | `align='inline'` downgrade check on `FieldLayout` | No automatic downgrade; make sure the field root element is inline before passing `inline` |
-| `flags` on plain-label options (Tab / Radio / CheckboxMultioption) | `flags` is only available on option forms with icon slots, see [Selections and options](./options.mdx) |
 | Automatic URL sanitizing (`OO.ui.isSafeUrl`) | Components never rewrite `href` / `action`; sanitize untrusted URLs yourself with the exported `sanitizeUrl` (the responsibility is on the caller and the backend), see [Button](../components/button/index.mdx) |
 
 ## Behavioral differences at a glance
@@ -71,9 +70,8 @@ These behaviors differ from the original in ways that will break or surprise you
 | Bare `Dialog` | No built-in title slot; render the title yourself and pass `aria-labelledby`, otherwise you get an unnamed dialog | [Dialog](../components/dialog/index.mdx) |
 | Dialog family | Always controlled: a required `open` prop, no `defaultOpen` | [Controlled and uncontrolled](./controlled.mdx#dialogs-must-be-controlled) |
 | `confirm` / `alert` / `prompt` | The original silently drops the second call while a window is open; this library stacks them, each independently interactive | [Imperative dialogs](../components/imperative-dialogs/index.mdx) |
-| `prompt` | `textInput.value` is initial-only; it cannot be changed externally while the dialog is alive | [Imperative dialogs](../components/imperative-dialogs/index.mdx) |
 | `Toolbar` tools | Visible text and tooltip split from one `title` key into `label` + `title` (pass the old `narrowConfig.title` value as `label`) | [Toolbar](../components/toolbar/index.mdx) |
-| `Toolbar` | Do not put popup tools inside List / Menu groups: the popup anchor becomes invalid once the panel collapses, and the popup ends up misplaced at the viewport's top-left corner | [Toolbar](../components/toolbar/index.mdx) |
+| `Toolbar` | Put popup tools in a Bar group. Closing a List or Menu group hides the anchor and can misplace its popup | [Toolbar](../components/toolbar/index.mdx) |
 | `TagMultiselect` | Tag identity is a scalar `value`; carry objects in the `data` field and look them up by value | [Tag multiselect](../components/tag-multiselect/index.mdx) |
 | `Dropdown` / `ButtonMenuSelectWidget` | Space selects the highlighted option while open (the original ignored Space and only closed the menu via key-press click emulation) | [Dropdown](../components/dropdown/index.mdx) |
 | `Popup` | Re-evaluates the flip direction when scrolling changes clipping (the original freezes it until reopened); the popup may jump while scrolling | [Popup](../components/popup/index.mdx) |
@@ -84,7 +82,7 @@ These behaviors differ from the original in ways that will break or surprise you
 
 ## Localization
 
-`en` is the built-in default baseline; 222 more language packs (`ooui-react/locales/<code>`) are available as optional imports. On a MediaWiki site you can wire `mw.msg` into `messages` to follow the site language. See [Messages and i18n](./configuration.mdx#messages-and-i18n) for the language list and setup.
+`en` is the built-in default baseline; 223 more language packs (`ooui-react/locales/<code>`) are available as optional imports. On a MediaWiki site you can wire `mw.msg` into `messages` to follow the site language. See [Messages and i18n](./configuration.mdx#messages-and-i18n) for the language list and setup.
 
 ## Full list of deviations
 

@@ -287,6 +287,8 @@ it("输入过滤：展开帧展示全部选项，继续编辑按规范化前缀�
   expect(getMenuTexts()).toEqual(["苹果", "苹果派"]);
   await typeValue(input, "苹果派");
   expect(getMenuTexts()).toEqual(["苹果派"]);
+  await typeValue(input, "苹");
+  expect(getMenuTexts()).toEqual(["苹果", "苹果派"]);
 });
 
 it("过滤无匹配：选项全部隐藏、菜单仍展开并叠加-invisible", async () => {

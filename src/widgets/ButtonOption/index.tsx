@@ -10,12 +10,17 @@ import {
   toFlagArray,
 } from "../../mixins";
 import { useAccessKeyLabel } from "../../config";
-import type { IconElement, IndicatorElement } from "../../Element";
+import type { ButtonSizeElement, IconElement, IndicatorElement } from "../../Element";
 import type { OptionFlaggedElement, OptionProps } from "../Option";
 import { ButtonSlots } from "../Button/slots";
 
 export interface ButtonOptionProps
-  extends OptionProps, IconElement, IndicatorElement, OptionFlaggedElement {
+  extends
+    OptionProps,
+    IconElement,
+    IndicatorElement,
+    OptionFlaggedElement,
+    ButtonSizeElement {
   /**
    * Whether the option is mouse-pressed (driven by ButtonSelect).
    *
@@ -54,6 +59,7 @@ export const ButtonOption = memo(
         className,
         disabled,
         framed,
+        size,
         flags,
         icon,
         indicator,
@@ -89,6 +95,7 @@ export const ButtonOption = memo(
         // flagged规则（.oo-ui-buttonElement-framed.oo-ui-flaggedElement-progressive > …，oojs-ui-wikimediaui.css:349）
         // 以根类为命中条件，缺了它只有图标变色、按钮底色/边框不生效
         buttonElementClasses({
+          size,
           framed: isFramed,
           active: selected,
           disabled,

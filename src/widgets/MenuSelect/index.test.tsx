@@ -26,6 +26,29 @@ function Anchor(props: Omit<Parameters<typeof MenuSelect>[0], "options">) {
 
 const getMenu = () => document.querySelector<HTMLElement>(".oo-ui-menuSelectWidget")!;
 
+it("收起的读屏菜单更新高亮时不会滚动页面", async () => {
+  const screen = await render(
+    <div style={{ height: 3000 }}>
+      <Anchor open={false} screenReaderMode />
+    </div>,
+  );
+  const before = window.scrollY;
+  window.scrollTo(0, 400);
+  try {
+    expect(window.scrollY).toBeGreaterThan(0);
+    const scrolled = window.scrollY;
+    await screen.rerender(
+      <div style={{ height: 3000 }}>
+        <Anchor open={false} screenReaderMode highlightedValue="banana" />
+      </div>,
+    );
+    expect(getMenu()).toHaveClass("oo-ui-element-hidden");
+    expect(window.scrollY).toBe(scrolled);
+  } finally {
+    window.scrollTo(0, before);
+  }
+});
+
 /**
  * MenuSelect（对齐原版OO.ui.MenuSelectWidget）的浏览器渲染约定：
  * 菜单根输出有效文本方向（Provider.dir覆盖锚点继承方向），展开期无可见项时整个面板隐藏。

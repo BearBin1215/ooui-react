@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { getRoot, tick } from "../../testing";
+import { CheckboxInput } from "../../widgets/CheckboxInput";
 import { CheckboxMultiselect } from "../../widgets/CheckboxMultiselect";
 import { TextInput } from "../../widgets/TextInput";
 import { FieldLayout } from ".";
@@ -31,21 +32,23 @@ it("结构：fieldLayout根与align类，label进header、字段进field容器",
 
 it("非inline布局header在前，inline布局field在前", async () => {
   const screen = await render(
-    <FieldLayout label="字段名" align="inline">
-      <TextInput />
+    <FieldLayout label="字段名" align="inline" fieldInline>
+      <CheckboxInput />
     </FieldLayout>,
   );
   const body = screen.container.querySelector(".oo-ui-fieldLayout-body")!;
   expect(body.children[0]).toHaveClass("oo-ui-fieldLayout-field");
+  expect(body.children[0].tagName).toBe("SPAN");
   expect(body.children[1]).toHaveClass("oo-ui-fieldLayout-header");
 
   const screen2 = await render(
-    <FieldLayout label="字段名">
+    <FieldLayout align="left">
       <TextInput />
     </FieldLayout>,
   );
   const body2 = screen2.container.querySelector(".oo-ui-fieldLayout-body")!;
   expect(body2.children[0]).toHaveClass("oo-ui-fieldLayout-header");
+  expect(getComputedStyle(body2.children[1]).display).toBe("block");
 });
 
 it("disabled：输出fieldLayout-disabled类", async () => {

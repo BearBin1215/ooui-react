@@ -21,6 +21,15 @@ export interface FieldLayoutProps extends WidgetProps<HTMLDivElement>, LabelElem
   align?: "left" | "right" | "top" | "inline";
 
   /**
+   * Whether the field has an inline root. Uses a span wrapper when true, a div
+   * otherwise. Defaults to false.
+   *
+   * 字段根元素是否为内联形态；为真时使用 span 包装，否则使用 div。
+   * 默认 false。
+   */
+  fieldInline?: boolean;
+
+  /**
    * Tooltip text for the label (lands on the label element, not the layout root;
    * falls back to the label text when the label is visually hidden).
    *
@@ -45,6 +54,7 @@ export const FieldLayout = forwardRef<HTMLDivElement, FieldLayoutProps>(
   (
     {
       align = "left",
+      fieldInline = false,
       children,
       className,
       disabled,
@@ -97,10 +107,11 @@ export const FieldLayout = forwardRef<HTMLDivElement, FieldLayoutProps>(
       disabled && "oo-ui-fieldLayout-disabled",
     );
 
+    const FieldWrapper = fieldInline ? "span" : "div";
     const child = [
-      <span className="oo-ui-fieldLayout-field" key="field">
+      <FieldWrapper className="oo-ui-fieldLayout-field" key="field">
         {children}
-      </span>,
+      </FieldWrapper>,
       <span className="oo-ui-fieldLayout-header" key="header">
         {/* 原版label为LabelWidget（static.tagName='label'）：带for的原生label元素承载
           联动；invisibleLabel的裁剪类与title均写在label元素上（原版$titled=$label） */}

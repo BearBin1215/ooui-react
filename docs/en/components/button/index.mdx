@@ -105,7 +105,7 @@ export default App;
 ```
 
 :::warning Security note
-This component does not sanitize `href` (it bypasses the original `OO.ui.isSafeUrl`), and React does not block dangerous schemes such as `javascript:` at runtime either. **Links of untrusted origin (e.g. concatenated from user input) must have their protocol validated by you first**, otherwise this is an XSS; when you want component-level sanitizing, use the exported `sanitizeUrl`. {/* deviations: dev-safe-url */}
+`href` is passed to React. React 18 warns about `javascript:` in development, and React 19 blocks it. Neither version provides a protocol allowlist. Validate untrusted links or pass them through `sanitizeUrl`. {/* deviations: dev-safe-url */}
 :::
 
 ## Disabled
@@ -145,6 +145,7 @@ export default App;
 | `indicator` | Trailing indicator | `'up' \| 'down' \| 'clear' \| 'required'` | — |
 | `flags` | Extra flags (color and button-specific form) | `ButtonFlag \| ButtonFlag[]` | `[]` |
 | `framed` | Whether it has a border | `boolean` | `true` |
+| `size` | Framed button size, styled by the OOUI theme | `'small' \| 'medium' \| 'large'` | `'medium'` |
 | `active` | Whether it is in the active state | `boolean` | `false` |
 | `invisibleLabel` | Label visually hidden (kept as accessible name) | `boolean` | `false` |
 | `disabled` | Whether disabled (incl. the owning `ButtonGroup`'s group disable) | `boolean` | `false` |

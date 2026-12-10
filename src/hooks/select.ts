@@ -1,7 +1,9 @@
 import {
   useCallback,
   useMemo,
+  useRef,
   type KeyboardEventHandler,
+  type FocusEventHandler,
   type MouseEventHandler,
 } from "react";
 import { selectWidgetStateClasses } from "../mixins";
@@ -25,6 +27,45 @@ export function useSelectableValues<T extends string | number>(
   const valueSet = useMemo(() => new Set(values), [values]);
   const has = useCallback((value: T) => valueSet.has(value), [valueSet]);
   return { values, has };
+}
+
+/**
+ * 直选组根获得焦点且没有选中项时提交首个可选值。
+ * 对齐 SelectWidget.onFocus（oojs-ui.js:7371–7408），RadioSelect 与按钮/页签组共用。
+ */
+export function createSelectOnFocusHandler<T extends string | number>({
+  disabled,
+  hasSelection,
+  selectableValues,
+  onFocus,
+  onCommit,
+  ignoreFocus,
+}: {
+  /** 组禁用时不自动选中 */
+  disabled?: boolean;
+  /** 当前值是否仍对应某个选项，已选中的禁用项也计入 */
+  hasSelection: boolean;
+  /** 按展示顺序排列的可选值 */
+  selectableValues: readonly T[];
+  /** 先转发的调用方焦点回调 */
+  onFocus?: FocusEventHandler<HTMLDivElement>;
+  /** 自动选中首项时提交值 */
+  onCommit: (value: T) => void;
+  /** 程序化聚焦期间跳过自动选择，供指针选择使用 */
+  ignoreFocus?: { current: boolean };
+}): FocusEventHandler<HTMLDivElement> {
+  return (event) => {
+    onFocus?.(event);
+    if (
+      !disabled &&
+      !hasSelection &&
+      !ignoreFocus?.current &&
+      event.target === event.currentTarget &&
+      selectableValues.length > 0
+    ) {
+      onCommit(selectableValues[0]);
+    }
+  };
 }
 
 /**
@@ -76,6 +117,7 @@ export function useDirectSelect<T extends string | number>({
   onMouseUp,
   onMouseLeave,
   onKeyDown,
+  onFocus,
   focusRoot,
 }: {
   /** 当前选中值（受控，传入即受控模式） */
@@ -96,6 +138,8 @@ export function useDirectSelect<T extends string | number>({
   onMouseLeave?: MouseEventHandler<HTMLDivElement>;
   /** 调用方透传的 keydown（在导航键处理之前调用） */
   onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
+  /** 调用方透传的焦点处理器；组根获得焦点且无选中项时再选中首个可用项 */
+  onFocus?: FocusEventHandler<HTMLDivElement>;
   /**
    * 指针按下时把焦点移入组根的回调（右键与禁用组不聚焦）。略优于原版：原版 mousedown 一律
    * preventDefault，点击后焦点留在原处，方向键无法导航（原版实测复现）；本工程对齐 ARIA APG
@@ -113,6 +157,8 @@ export function useDirectSelect<T extends string | number>({
   const { itemRefs, registerItem, findItemFromNode } = useOptionRegistry<T>(optionValues);
   const { values: selectableValues, has: isValueSelectable } =
     useSelectableValues(options);
+  /** 指针聚焦与稍后的 mouseup 共同构成一次选择，不额外选中首项 */
+  const suppressFocusSelectionRef = useRef(false);
 
   // 拖拽选择：与 Select 共用 useOptionDrag
   const {
@@ -131,8 +177,14 @@ export function useDirectSelect<T extends string | number>({
   const handleMouseDown: MouseEventHandler<HTMLDivElement> = (e) => {
     onMouseDown?.(e);
     dragMouseDown(e);
-    if (!disabled && e.button === 0) {
-      focusRoot?.();
+    if (focusRoot && !disabled && e.button === 0) {
+      // 鼠标点击非首项时，先发生的 focus 不应把值改回首项；mouseup 的拖拽提交随后写入目标值。
+      suppressFocusSelectionRef.current = true;
+      try {
+        focusRoot();
+      } finally {
+        suppressFocusSelectionRef.current = false;
+      }
     }
   };
 
@@ -161,11 +213,17 @@ export function useDirectSelect<T extends string | number>({
   };
 
   const optionElementId = useOptionElementIds(options);
-  // 当前选中项下标（无选中值或值不在选项集内时为 -1）
-  const selectedIndex =
-    currentValue === undefined
-      ? -1
-      : options.findIndex((option) => option.value === currentValue);
+  /** 当前选中项的下标，无选中项时为 -1 */
+  const selectedIndex = options.findIndex((option) => option.value === currentValue);
+  const handleFocus = createSelectOnFocusHandler({
+    disabled,
+    hasSelection: selectedIndex >= 0,
+    selectableValues,
+    onFocus,
+    onCommit: commitIfChanged,
+    ignoreFocus: suppressFocusSelectionRef,
+  });
+
   /**
    * 组根的 `aria-activedescendant` 取值：直选族选项不可高亮，故指向选中项
    * （对齐原版 `SelectWidget.selectItem` 只对非高亮选项的写入），无选中项时不输出
@@ -195,6 +253,8 @@ export function useDirectSelect<T extends string | number>({
     handleMouseLeave,
     /** 根元素 keydown：先透传调用方 onKeyDown，再处理直选导航键 */
     handleKeyDown,
+    /** 根元素聚焦：转发 onFocus，无选中项时选中首个可选项 */
+    handleFocus,
     /** 选项元素 id（显式 id 优先，缺省按下标生成），供 aria-activedescendant 引用与选项 id 绑定 */
     optionElementId,
     /** 组根 `aria-activedescendant` 的取值（选中项 id，无选中项时 undefined） */

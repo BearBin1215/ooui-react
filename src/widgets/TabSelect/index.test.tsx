@@ -59,10 +59,25 @@ it("aria-activedescendant：指向选中页签（初始选中与改选）", asyn
   expect(root.getAttribute("aria-activedescendant")).toBe(getOption(screen, "乙").id);
 });
 
-it("aria-activedescendant：无选中项时不输出", async () => {
-  const screen = await render(<TabSelect options={[...OPTIONS]} />);
-  expect(getRoot(screen)).not.toHaveAttribute("aria-activedescendant");
-});
+it.each([undefined, "removed"])(
+  "初始值为 %s 时，聚焦组根选中首个可选项",
+  async (value) => {
+    const onChange = vi.fn<(value: string | number) => void>();
+    const screen = await render(
+      <TabSelect
+        options={[OPTIONS[2], OPTIONS[1], OPTIONS[0]]}
+        defaultValue={value}
+        onChange={onChange}
+      />,
+    );
+    const root = getRoot(screen);
+    expect(root).not.toHaveAttribute("aria-activedescendant");
+    root.focus();
+    await tick();
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("b");
+    expect(root).toHaveAttribute("aria-activedescendant", getOption(screen, "乙").id);
+  },
+);
 
 it("键盘直选：←→环绕改选并跳过禁用项", async () => {
   const onChange = vi.fn<(value: string | number) => void>();

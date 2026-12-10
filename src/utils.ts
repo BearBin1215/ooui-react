@@ -255,41 +255,35 @@ export function findScrollableContainer(el: HTMLElement | null): HTMLElement {
 }
 
 /**
- * 将选项滚入其就近可滚动容器的可视区（`block:"nearest"` 语义：最小纵向位移使其完全可见），
- * 只对该容器施加位移、不冒泡到文档根。对齐原版 `SelectWidget.scrollItemIntoView` 经
- * `OO.ui.Element.static.scrollIntoView`「只对就近可滚动容器施加计算位移」的规则
- * （`oojs-ui.js:1347`、`:7644`）——而非原生 `Element.scrollIntoView`（后者会递归滚动含
- * window 在内的每一层可滚动祖先）。
- *
- * **就近容器到达文档根时不滚动**：菜单收起时面板停到屏外哨兵位（见 {@link OFFSCREEN_POSITION}），
- * 此刻对屏外选项做文档级滚动会把整页拽到顶部；而菜单选项导航本就只应在菜单自身的溢出区内
- * 滚动，从不需要滚动页面（放得下的菜单其选项始终可见、放不下的菜单自身即滚动容器）。原版靠
- * 「收起菜单仍留在锚点附近」（`togglePositioning(false)` 清空内联定位，`oojs-ui.js:5261`）使
- * 文档级位移约等于 0 而无副作用，本工程收起统一停到屏外，故在此统一处理。代价：独立 `Select`
- * 若唯一可滚动祖先是页面本身，键盘导航不再滚动页面（deviations 见 dev-docs/DEVIATIONS.md）
+ * 将选项滚入就近可滚动容器的可视区，尽量减少纵向位移。
+ * 对齐原版 `SelectWidget.scrollItemIntoView` 经 `OO.ui.Element.static.scrollIntoView`
+ * （`oojs-ui.js:1347`、`:7644`）只滚动就近容器的规则；菜单调用方应跳过隐藏或尚未定位的面板。
+ * 若实际发生滚动则返回 true。
  */
-export function scrollOptionIntoView(option: HTMLElement): void {
+export function scrollOptionIntoView(option: HTMLElement): boolean {
   const container = findScrollableContainer(option);
-  // 就近可滚动容器即文档根 → 位移只会滚动整页，按上述规则不做
-  if (container === document.documentElement) {
-    return;
-  }
-  const containerRect = container.getBoundingClientRect();
   const optionRect = option.getBoundingClientRect();
-  // 容器 padding-box 的纵向可视范围：clientTop 为上边框宽、clientHeight 不含边框与横向滚动条
-  const viewTop = containerRect.top + container.clientTop;
+  // 文档根的 rect 会随页面滚动移动，视口原点始终为 0；元素容器取 padding-box。
+  const viewTop =
+    container === document.documentElement
+      ? 0
+      : container.getBoundingClientRect().top + container.clientTop;
   const viewBottom = viewTop + container.clientHeight;
-  let delta = 0;
-  if (optionRect.top < viewTop) {
-    // 上缘越界（选项高于可视区时亦按此对齐上缘）：上滚至上缘齐平
-    delta = optionRect.top - viewTop;
-  } else if (optionRect.bottom > viewBottom) {
-    // 下缘越界：下滚至下缘齐平（block:"nearest" 的最小位移，不反使上缘越界）
-    delta = optionRect.bottom - viewBottom;
+  const topOffset = optionRect.top - viewTop;
+  const bottomOffset = optionRect.bottom - viewBottom;
+  // 下滚时最多对齐上缘，避免高于容器的选项只剩末尾可见。
+  const delta =
+    topOffset < 0 ? topOffset : Math.max(0, Math.min(topOffset, bottomOffset));
+  if (delta === 0) {
+    return false;
   }
-  if (delta !== 0) {
-    container.scrollTop += delta;
-  }
+  const scroller =
+    container === document.documentElement
+      ? (document.scrollingElement ?? container)
+      : container;
+  const before = scroller.scrollTop;
+  scroller.scrollTop += delta;
+  return scroller.scrollTop !== before;
 }
 
 /**

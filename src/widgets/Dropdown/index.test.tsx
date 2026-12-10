@@ -1,3 +1,4 @@
+import type { KeyboardEventHandler } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { Dropdown } from ".";
@@ -123,6 +124,61 @@ it("选定后handle显示选中项文本", async () => {
   const screen = await render(<Dropdown options={[...OPTIONS]} defaultValue="b" />);
   const handle = getRoot(screen).querySelector(".oo-ui-dropdownWidget-handle")!;
   expect(handle.textContent).toContain("乙");
+});
+
+it("祖先停止 keypress 冒泡时，聚焦的 Dropdown 仍按前缀改选", async () => {
+  const onChange = vi.fn<(value: string | number) => void>();
+  const onKeyPress = vi.fn<KeyboardEventHandler>((event) => event.stopPropagation());
+  const screen = await render(
+    <div onKeyPress={onKeyPress}>
+      <Dropdown
+        options={[
+          { value: "apple", children: "Apple" },
+          { value: "banana", children: "Banana" },
+        ]}
+        onChange={onChange}
+      />
+    </div>,
+  );
+  const handle = getRoot(screen).querySelector<HTMLElement>('[role="combobox"]')!;
+  handle.focus();
+  await tick();
+  handle.dispatchEvent(
+    new KeyboardEvent("keypress", {
+      key: "b",
+      charCode: 98,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  expect(onChange).toHaveBeenCalledWith("banana");
+  expect(onKeyPress).toHaveBeenCalledOnce();
+  expect(handle).toHaveAttribute("aria-expanded", "false");
+});
+
+it("隐藏标签保留名称，并在选项改变时更新标签上的备用 title", async () => {
+  const screen = await render(
+    <Dropdown options={[...OPTIONS]} label="请选择" invisibleLabel accessKey="d" />,
+  );
+  const root = getRoot(screen);
+  const handle = root.querySelector('[role="combobox"]')!;
+  const label = root.querySelector(".oo-ui-labelElement-label")!;
+  expect(handle).toHaveAccessibleName("请选择");
+  expect(handle).toHaveAttribute("accesskey", "d");
+  expect(label).toHaveClass("oo-ui-labelElement-invisible");
+  expect(label).toHaveAttribute("title", "请选择 [d]");
+  expect(root).not.toHaveAttribute("title");
+  await screen.rerender(
+    <Dropdown
+      options={[...OPTIONS]}
+      label="请选择"
+      value="b"
+      invisibleLabel
+      accessKey="d"
+    />,
+  );
+  expect(handle).toHaveAccessibleName("乙");
+  expect(label).toHaveAttribute("title", "乙 [d]");
 });
 
 describe("HTML快照", () => {

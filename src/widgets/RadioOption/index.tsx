@@ -2,16 +2,19 @@ import { forwardRef, memo } from "react";
 import clsx from "clsx";
 import { LabelBase } from "../Label/Base";
 import { RadioInput } from "../RadioInput";
-import { getWidgetClassName, optionWidgetClasses } from "../../mixins";
+import {
+  flaggedElementClasses,
+  getWidgetClassName,
+  optionWidgetClasses,
+} from "../../mixins";
 import type { ChangeHandler } from "../../utils";
+import type { FlaggedElement } from "../../Element";
 import type { OptionProps } from "../Option";
 
 // highlighted不适用：radio选项无键盘高亮态（对齐原版RadioOptionWidget.static.highlightable=false），
 // Omit避免其随props写入<label>
-export interface RadioOptionProps extends Omit<
-  OptionProps<HTMLLabelElement>,
-  "highlighted"
-> {
+export interface RadioOptionProps
+  extends Omit<OptionProps<HTMLLabelElement>, "highlighted">, FlaggedElement {
   /**
    * Form field name, passed through to the inner native radio (radios sharing
    * a name are mutually exclusive).
@@ -49,6 +52,7 @@ export const RadioOption = memo(
         name,
         onChange,
         selected,
+        flags,
         value,
         ...rest
       },
@@ -57,6 +61,7 @@ export const RadioOption = memo(
       const classes = clsx(
         className,
         getWidgetClassName({ disabled, label: children }, "option", "radioOption"),
+        flaggedElementClasses(flags),
         // 原版RadioOptionWidget.static.highlightable/pressable=false（单选选项无高亮与按压态）
         optionWidgetClasses({ selected, highlightable: false, pressable: false }),
       );

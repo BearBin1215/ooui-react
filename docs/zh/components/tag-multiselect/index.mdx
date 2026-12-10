@@ -77,7 +77,7 @@ export default App;
 
 ## 外部值清洗：pickValidTags
 
-导出的纯函数 `pickValidTags(values, { options?, allowedValues?, allowDuplicates? })` 返回传入值集合中**合法的子集**——剔除值域外的值与 `allowDuplicates` 为假时的重复项，与组件用同一套规则（传组件同款 props 即可得到与 `onInvalidTagsChange` 互补的集合）。外部数据回填 `value` 之前、或提交之前清洗标签时用它。{/* deviations: dev-tag-valid-callback */}
+`onInvalidTagsChange` 在挂载后、非法标签集发生变化时触发。读取初始值中的合法标签或在提交前清洗时，可调用 `pickValidTags(values, { options?, allowedValues?, allowDuplicates? })`，它按组件使用的规则返回合法子集。 {/* deviations: dev-tag-valid-callback */}
 
 ## 输入框位置与重排
 

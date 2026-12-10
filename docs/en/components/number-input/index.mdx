@@ -130,7 +130,7 @@ The component root is a non-focusable `<div>` and the input element is an `<inpu
 
 ## Differences from OOUI
 
-- Non-positive `step` / `buttonStep` / `pageStep` throws at construction time in the original; here it logs a one-time development warning and renders with the given values.{/* deviations: dev-numberinput-step */}
+- Non-positive `step`, `buttonStep` or `pageStep` values warn in development. `step={0}` behaves like an omitted step. It allows decimals and uses the default button increment. {/* deviations: dev-numberinput-step */}
 - `allowInteger` / `isInteger` are kept for compatibility: turning them on is equivalent to forcing `step={1}`, with a development warning suggesting migration (the original adopts them silently) — new code should use `step` directly.{/* deviations: dev-allow-integer */}
 
 ## See also

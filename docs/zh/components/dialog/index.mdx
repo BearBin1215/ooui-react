@@ -85,7 +85,7 @@ export default App;
 需要完全自定义内容时用 `Dialog`：`children` 是正文区、`foot` 是底部动作区（`head` 头部主要供带布局类的子类使用，裸基类的正文从顶部开始排布，不会自动为 `head` 让位）。它不预设任何按钮，关闭时机与回调都由你负责；有底部动作时用 `bodyFitFoot` 让正文为 `foot` 让出高度。
 
 :::warning 与原版的差异
-裸 `Dialog` 没有内置标题槽位：自行渲染标题后把它以 `aria-labelledby` 关联到弹窗，漏传即得到无名 `role="dialog"`（原版基类会自动建立该关联）。{/* deviations: dev-dialog-aria-labelledby */}
+使用裸 `Dialog` 时，请渲染标题并通过 `aria-labelledby` 引用它，或直接传 `aria-label`。`MessageDialog` 和 `ProcessDialog` 会自动关联内置标题。 {/* deviations: dev-dialog-aria-labelledby */}
 :::
 
 ```tsx preview
@@ -135,7 +135,7 @@ export default App;
 
 同时打开多个弹窗**不需要排队**：每个弹窗自带独立的管理器容器，叠放层次按 DOM 顺序（后开的在上），关谁由各自的 `open` 状态决定——流程弹窗之上再叠一个 confirm 是合法的。
 
-弹窗打开期间，最上层弹窗路径以外的兄弟节点会被加上 `aria-hidden="true"` 与 `inert`，屏幕阅读器与指针 / 焦点都被挡在弹窗内，关闭后撤销。**不要在自己渲染的背景节点上声明 React 的 `inert` prop**（React 19 起支持该 prop）：隔离撤销时按 DOM 属性直接移除，会与 React 的 DOM 失同步。弹窗内打开的浮层（`Popup`、工具栏面板）会 portal 进所属弹窗的容器、与弹窗同层，层级因此保持正确。{/* deviations: dev-isolation-portal dev-isolation-registry */}
+弹窗打开时，可见路径外的兄弟节点会被标为 `aria-hidden="true"` 和 `inert`。请让弹窗内的浮层使用默认管理器容器。自定义 `getPortalContainer` 时，若返回已隔离的容器，例如管理器的兄弟节点，浮层也会变得不可操作。自行渲染的背景节点请省略 React 的 `inert` prop，隔离解除时库会移除相应 DOM 属性。 {/* deviations: dev-isolation-portal dev-isolation-registry */}
 
 ## API
 

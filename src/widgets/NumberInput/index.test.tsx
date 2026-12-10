@@ -196,6 +196,21 @@ it("required且空值在挂载期即输出invalid标志（对齐原版构造期�
   expect(getRoot(screen)).toHaveClass("oo-ui-flaggedElement-invalid");
 });
 
+it("零步距放行小数并使用默认按钮步距", async () => {
+  const onChange = vi.fn<(value: number | "") => void>();
+  const screen = await render(
+    <NumberInput defaultValue={1.5} step={0} onChange={onChange} />,
+  );
+  const root = getRoot(screen);
+  const input = root.querySelector("input")!;
+  expect(input.step).toBe("any");
+  expect(input).not.toHaveAttribute("aria-invalid", "true");
+  await root
+    .querySelector<HTMLAnchorElement>(".oo-ui-numberInputWidget-plusButton a")!
+    .click();
+  expect(onChange).toHaveBeenCalledExactlyOnceWith(2.5);
+});
+
 describe("HTML快照", () => {
   // 固定快照结构：差异应明确更新，不要依赖 -u 反推（以原版DOM为准，见comparison-guide「断言基准」）
   it("带步进按钮", async () => {

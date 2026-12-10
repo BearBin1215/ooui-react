@@ -18,6 +18,7 @@ import { useAccessKeyLabel } from "../../config";
 import { useFieldAccessKey, usePressedState } from "../../hooks";
 import type {
   AccessKeyedElement,
+  ButtonSizeElement,
   ButtonFlag,
   IconElement,
   IndicatorElement,
@@ -37,6 +38,7 @@ export interface ButtonInputProps
       "children" | "onClick" | "onMouseDown" | "onMouseUp" | "onKeyDown" | "onKeyUp"
     >,
     AccessKeyedElement,
+    ButtonSizeElement,
     IconElement,
     IndicatorElement {
   /**
@@ -167,6 +169,7 @@ export const ButtonInput = forwardRef<HTMLSpanElement, ButtonInputProps>(
       className,
       disabled,
       framed = true,
+      size,
       formNoValidate,
       icon,
       indicator,
@@ -233,7 +236,7 @@ export const ButtonInput = forwardRef<HTMLSpanElement, ButtonInputProps>(
         "input",
         "buttonInput",
       ),
-      buttonElementClasses({ framed, active, disabled, pressed, flags: flagList }),
+      buttonElementClasses({ size, framed, active, disabled, pressed, flags: flagList }),
     );
 
     const handleClick: ButtonInputProps["onClick"] = (ev) => {

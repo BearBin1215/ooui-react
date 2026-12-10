@@ -788,7 +788,7 @@ function ReactControlledInputs() {
       <div>
         {/* label位于字段之后、非换行排布（原版isFieldInline要求字段根为span，div根回退top；本工程不校验） */}
         FieldLayout align=inline
-        <FieldLayout label="align=inline" align="inline">
+        <FieldLayout label="align=inline" align="inline" fieldInline>
           <Button>字段</Button>
         </FieldLayout>
       </div>

@@ -81,7 +81,7 @@ export default App;
 ```
 
 :::note Differences from OOUI
-Copying prefers `navigator.clipboard`, falling back to `document.execCommand('copy')` when unavailable or permission-denied (the original uses only the latter, a deprecated API that fails silently). {/* deviations: dev-copy-clipboard */}
+Copying prefers `navigator.clipboard` and falls back to `document.execCommand('copy')` if unavailable or unsuccessful. `onCopyResult` runs asynchronously after the copy attempt settles. {/* deviations: dev-copy-clipboard */}
 :::
 
 ## API

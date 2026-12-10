@@ -87,7 +87,9 @@ import { Icon, MenuTagMultiselect } from "ooui-react";
 
 ## 图标与标志
 
-带图标槽位的选项形态（菜单/大纲/按钮选项及分组标题）支持 `icon` 与 `flags`：`icon` 取图标名（见 [Icon](../components/icon/index.mdx)），`flags` 给图标着色（`progressive`、`destructive` 等变体）。纯文本选项（`TabSelect`、`RadioSelect`、`CheckboxMultiselect` 的项）没有图标槽位，不支持这两个字段。{/* deviations: dev-option-flags-scope */}
+菜单、大纲和按钮选项及分组标题可用 `icon` 指定图标，用 `flags` 设置主题颜色。`TabSelect` 和 `RadioSelect` 的选项用 `flags` 设置根元素的标志类。
+
+菜单和大纲选项在选中或按压时会加上 `oo-ui-image-progressive`，随附的 apex 主题没有对应样式。自定义主题若定义了该类，也会为这些状态着色。 {/* deviations: dev-option-variant-classes */}
 
 ## 键盘与焦点
 
@@ -96,7 +98,10 @@ import { Icon, MenuTagMultiselect } from "ooui-react";
 - **前缀跳转**：直接键入字符，按选项文本的前缀跳转（1.5 秒缓冲）；标签多选按前缀过滤候选。
 - **焦点不进列表**：焦点保持在控件（或触发元素）上，高亮项经 `aria-activedescendant` 关联，列表根缺省不进 Tab 序——这是与原版一致的 listbox 模式。**例外**：直选类（`TabSelect`、`ButtonSelect`）的组根在 Tab 序内（焦点停在整组），且点击选项后焦点自动收进组根（原版点击后焦点留在原处、方向键不响应，此处对齐 ARIA APG 略作改良）。{/* deviations: dev-directselect-focus */}
 - 直选类（`TabSelect`、`ButtonSelect`）带初始选中值时，`aria-activedescendant` 首帧即指向选中项（原版要等首次改选才写入该属性）。{/* deviations: dev-directselect-activedescendant */}
-- 输入法**合成期间**的确认 Enter 与选词方向键不会误触发选择、开合或提交。{/* deviations: dev-ime-guard */}
+- 浏览器报告按键仍处于输入法合成期时，组件会跳过选择、开合、切换和提交。 {/* deviations: dev-ime-guard */}
+- Dropdown 等菜单接收前缀字符后仍会把 `keypress` 传给宿主。宿主监听器可用 `event.defaultPrevented` 判断菜单是否已处理该键。 {/* deviations: dev-menu-key-on-trigger */}
+- `ComboBoxInput` 和 `MenuTagMultiselect` 的输入过滤在编辑时立即更新。菜单刚打开时显示全量，修改文本之后回到原查询仍应用过滤。 {/* deviations: dev-open-frame-snapshot */}
+- `Select`、`OutlineSelect`、菜单列表、`ButtonSelect` 和 `TabSelect` 的拖拽被取消后，下一次点击不会提交遗留的选项。 {/* deviations: dev-tabselect-drag-fix */}
 
 ## 另见
 

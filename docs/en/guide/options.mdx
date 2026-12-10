@@ -87,7 +87,9 @@ import { Icon, MenuTagMultiselect } from "ooui-react";
 
 ## Icons and flags
 
-Option forms with icon slots (menu/outline/button options and group headings) support `icon` and `flags`: `icon` takes an icon name (see [Icon](../components/icon/index.mdx)), and `flags` tint the icon (`progressive`, `destructive`, etc.). Plain-text options (the items of `TabSelect`, `RadioSelect`, `CheckboxMultiselect`) have no icon slot and do not support these fields. {/* deviations: dev-option-flags-scope */}
+Menu, outline and button options and group headings accept `icon` and theme color `flags`. Items in `TabSelect` and `RadioSelect` accept `flags` on the option root.
+
+Selected or pressed menu and outline options get `oo-ui-image-progressive`. Apex ships without a rule for it. If a custom theme defines the class, it also colors these states. {/* deviations: dev-option-variant-classes */}
 
 ## Keyboard and focus
 
@@ -96,7 +98,10 @@ Option forms with icon slots (menu/outline/button options and group headings) su
 - **Prefix jump**: typing characters jumps by option text prefix (1.5 s buffer); tag inputs filter candidates by prefix.
 - **Focus never enters the list**: focus stays on the control (or trigger element), with the highlighted item linked via `aria-activedescendant`; the list root is not in the Tab order by default — the same listbox pattern as the original OOUI. **Exception**: the direct-select forms (`TabSelect`, `ButtonSelect`) keep their group root in the Tab order (focus rests on the whole group), and a click moves focus into the group root automatically (the original leaves focus where it was, so the arrow keys do not respond — this library follows the ARIA APG instead). {/* deviations: dev-directselect-focus */}
 - Direct-select forms (`TabSelect`, `ButtonSelect`) point `aria-activedescendant` at the selected item from the first frame when an initial value is present (the original only writes the attribute on the first re-selection). {/* deviations: dev-directselect-activedescendant */}
-- During input method **composition**, the confirming Enter and arrow keys for candidate selection never trigger selection, opening or submission by mistake. {/* deviations: dev-ime-guard */}
+- When the browser reports an active input method composition, components skip selection, toggling and submission. {/* deviations: dev-ime-guard */}
+- Menus such as Dropdown let `keypress` reach host listeners after handling the prefix. Check `event.defaultPrevented` to see whether the menu handled the key. {/* deviations: dev-menu-key-on-trigger */}
+- `ComboBoxInput` and `MenuTagMultiselect` filter as you edit. Opening shows all options. After editing, returning to the opening text still filters the list. {/* deviations: dev-open-frame-snapshot */}
+- After an interrupted drag in `Select`, `OutlineSelect`, a menu list, `ButtonSelect` or `TabSelect`, the next click does not submit the old option. {/* deviations: dev-tabselect-drag-fix */}
 
 ## See also
 

@@ -58,7 +58,6 @@ ooui-react 按 OOUI 的交互语义与 DOM 结构重新实现，样式直接复�
 | `LabelWidget` 的 `config.input` | 有 id 的字段用 `htmlFor`，其余统一由 FieldLayout 关联，见[标签](../components/label/index.mdx) |
 | `ActionSet.static.specialFlags` 子类扩展 | 特殊动作固定为 `safe` / `primary`，经 `flags` 声明即可 |
 | `FieldLayout` 的 `align='inline'` 自动降级 | 不做降级校验，传入 `inline` 前保证字段根元素为内联形态 |
-| 纯标签选项（Tab / Radio / CheckboxMultioption）的 `flags` | `flags` 只在带图标槽位的选项形态开放，见[选择与选项](./options.mdx) |
 | `OO.ui.isSafeUrl` 自动净化 | 组件不改写 `href` / `action`；来源不可信的 URL 用导出的 `sanitizeUrl` 自行净化（安全责任在调用方与后端），见[按钮](../components/button/index.mdx) |
 
 ## 行为差异速查
@@ -71,9 +70,8 @@ ooui-react 按 OOUI 的交互语义与 DOM 结构重新实现，样式直接复�
 | `Dialog`（裸用） | 无内置标题槽位，须自行渲染标题并传 `aria-labelledby`，漏传即无名弹窗 | [对话框](../components/dialog/index.mdx) |
 | `Dialog` 家族 | 始终受控：只有必填 `open`，没有 `defaultOpen` | [受控与非受控](./controlled.mdx#弹窗必须受控) |
 | `confirm` / `alert` / `prompt` | 原版已有窗口打开时第二层调用静默失效；本工程层叠显示、逐个可交互 | [命令式弹窗](../components/imperative-dialogs/index.mdx) |
-| `prompt` | `textInput.value` 只作初始值，弹窗存活期间不可从外部修改 | [命令式弹窗](../components/imperative-dialogs/index.mdx) |
 | `Toolbar` 工具 | 可见文本与 tooltip 从单个 `title` 拆为 `label` + `title`（`narrowConfig.title` 的值应改传 `label`） | [工具栏](../components/toolbar/index.mdx) |
-| `Toolbar` | 弹出工具不要放进 List / Menu 组内：浮层锚点随面板收起失效，在本工程里会错位到视口左上角 | [工具栏](../components/toolbar/index.mdx) |
+| `Toolbar` | 弹出工具请放 Bar 组。List / Menu 组收起后隐藏锚点，浮层可能错位 | [工具栏](../components/toolbar/index.mdx) |
 | `TagMultiselect` | 标签标识改为标量 `value`，对象数据改走 `data` 字段按值反查 | [标签输入](../components/tag-multiselect/index.mdx) |
 | `Dropdown` / `ButtonMenuSelectWidget` | 展开态按空格直接选定高亮项（原版空格不被菜单消费、只经按键模拟关闭菜单） | [下拉选择](../components/dropdown/index.mdx) |
 | `Popup` | 滚动引起裁剪变化时会重新判定翻转方向（原版冻结到下次打开），滚动过程中浮层可能跳动 | [浮层](../components/popup/index.mdx) |
@@ -84,7 +82,7 @@ ooui-react 按 OOUI 的交互语义与 DOM 结构重新实现，样式直接复�
 
 ## 多语言
 
-`en` 为内建默认基线，另提供 222 种语言包（`ooui-react/locales/<代码>`）按需引入；MediaWiki 站点可直接把 `mw.msg` 接进 `messages` 跟随站点语言。语言清单与接入方式见[文案与国际化](./configuration.mdx#文案与国际化)。
+`en` 为内建默认基线，另提供 223 种语言包（`ooui-react/locales/<代码>`）按需引入；MediaWiki 站点可直接把 `mw.msg` 接进 `messages` 跟随站点语言。语言清单与接入方式见[文案与国际化](./configuration.mdx#文案与国际化)。
 
 ## 完整差异清单
 

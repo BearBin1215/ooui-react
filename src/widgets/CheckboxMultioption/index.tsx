@@ -41,10 +41,10 @@ export interface CheckboxMultioptionProps extends Omit<
 
 /**
  * Checkbox item of a checkbox group (OO.ui.CheckboxMultioptionWidget): a `<label>`
- * root wrapping a native checkbox; the root also declares `role="checkbox"`.
+ * root wrapping a native checkbox that carries the checked state.
  *
  * 复选组的选项（对齐原版 OO.ui.CheckboxMultioptionWidget）：label 根 + 内嵌
- * CheckboxInput，根显式声明 `role="checkbox"`。
+ * CheckboxInput，由原生输入框承载勾选语义。
  * memo化缘由同MenuOption——CheckboxMultiselect逐项渲染，勾选态行变化时其余行浅比较跳过
  */
 export const CheckboxMultioption = memo(
@@ -82,9 +82,6 @@ export const CheckboxMultioption = memo(
           {...rest}
           className={classes}
           aria-disabled={disabled || undefined}
-          tabIndex={-1}
-          role="checkbox"
-          aria-checked={!!selected}
           ref={ref}
         >
           <CheckboxInput

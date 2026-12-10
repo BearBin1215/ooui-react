@@ -111,6 +111,9 @@ With the menu open, **Space**: the original never feeds Space to the menu — a 
 | `defaultValue` | Initial selected value for uncontrolled use | `string \| number` | — |
 | `onChange` | Selection-change callback (fires when the value changes) | `ChangeHandler<string \| number>` | — |
 | `label` | Placeholder text when nothing is selected; also part of the accessible name | `ReactNode` | — |
+| `invisibleLabel` | Hide the label visually and keep its accessible name | `boolean` | `false` |
+| `title` | Tooltip on the label. Defaults to its display text when the label is hidden | `string` | — |
+| `accessKey` | Access key on the trigger. The tooltip includes the key | `string` | — | {/* deviations: dev-dropdown-accesskey */}
 | `icon` | Icon name at the front of the handle | `string` | — |
 | `disabled` | Whether the trigger is disabled (won't open, keyboard off) | `boolean` | `false` |
 | `tabIndex` | Tab order; goes on the handle (the root is not focusable) | `number \| null` | `0` |

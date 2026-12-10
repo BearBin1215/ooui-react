@@ -8,13 +8,20 @@ import clsx from "clsx";
 import { IconBase } from "../Icon/Base";
 import { IndicatorBase } from "../Indicator/Base";
 import { LabelBase } from "../Label/Base";
-import { getWidgetClassName, mergeAriaLabelledBy, resolveTabIndex } from "../../mixins";
+import {
+  getWidgetClassName,
+  mergeAriaLabelledBy,
+  resolveTabIndex,
+  resolveTitle,
+} from "../../mixins";
+import { useAccessKeyLabel } from "../../config";
 import { isComposingKeyEvent, type ChangeHandler } from "../../utils";
 import {
   createMenuOptionTextLookup,
   useCleanId,
   useControlledValue,
   useFieldLabelFocus,
+  useFieldAccessKey,
   useMenuPopup,
   useSelectableValues,
 } from "../../hooks";
@@ -64,6 +71,13 @@ export interface DropdownProps
    * 选中值变更回调（值变化时触发）。
    */
   onChange?: ChangeHandler<string | number>;
+
+  /**
+   * Tooltip on the label. Defaults to its display text when the label is hidden.
+   *
+   * 标签上的提示文本。隐藏标签时默认用当前显示文本。
+   */
+  title?: string;
 }
 
 // 实现说明：对齐原版OO.ui.DropdownWidget——handle承载combobox语义（不可编辑、
@@ -80,15 +94,18 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
   (
     {
       className,
+      accessKey,
       disabled,
       icon,
       label,
+      invisibleLabel,
       onChange,
       options,
       value,
       defaultValue,
       // tabIndex写在handle上（对齐原版DropdownWidget的$tabIndexed=$handle，根元素不可聚焦）
       tabIndex,
+      title,
       "aria-labelledby": ariaLabelledBy,
       ...rest
     },
@@ -121,9 +138,15 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
     // handle内label元素id：原版DropdownWidget构造期setLabelId并把它并入handle的
     // aria-labelledby，使combobox的可访问名称为字段label+当前显示文本
     const ownLabelId = useCleanId();
+    const accessKeyLabel = useAccessKeyLabel(accessKey);
+    useFieldAccessKey(accessKey);
     // 菜单id：展开时经aria-owns关联portal化的菜单面板（对齐原版MenuSelectWidget.onToggle
     // 在$focusOwner即本handle上写入aria-owns、收起时移除）
     const menuId = useCleanId();
+    /** 显示文本取选中项的 children，未选中时以 label 作占位 */
+    const displayLabel =
+      options.find((option) => "value" in option && option.value === currentValue)
+        ?.children ?? label;
 
     const classes = clsx(
       className,
@@ -131,7 +154,8 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
         {
           disabled,
           icon,
-          label,
+          label: displayLabel,
+          invisibleLabel,
           indicator: "down",
         },
         "dropdown",
@@ -225,18 +249,12 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
       }
     };
 
-    /**
-     * 显示文本取选中项的children，未选中时以label作占位
-     */
-    const displayLabel =
-      options.find((option) => "value" in option && option.value === currentValue)
-        ?.children ?? label;
-
     return (
       <div {...rest} className={classes} ref={mergedRef}>
         <span
           ref={handleRef}
           tabIndex={resolveTabIndex(tabIndex, disabled)}
+          accessKey={accessKey}
           aria-disabled={disabled || undefined}
           // 取原版的字面量`'true'`而非语义更precise的`'listbox'`：原版`DropdownWidget`构造期
           // 即写`'aria-haspopup': 'true'`（oojs-ui-core.js:9121），读屏播报与主题行为均以
@@ -259,7 +277,19 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
           onBlur={() => setFocused(false)}
         >
           <IconBase icon={icon} />
-          <LabelBase id={ownLabelId} role="textbox" aria-readonly>
+          <LabelBase
+            id={ownLabelId}
+            role="textbox"
+            aria-readonly
+            invisible={invisibleLabel}
+            title={resolveTitle({
+              title,
+              label: displayLabel,
+              invisibleLabel,
+              accessKey,
+              accessKeyLabel,
+            })}
+          >
             {displayLabel}
           </LabelBase>
           <IndicatorBase indicator="down" />

@@ -43,10 +43,10 @@ function App() {
       label="Notification preferences"
       help="Security notices are still sent when these are off."
     >
-      <FieldLayout label="Product updates" align="inline">
+      <FieldLayout label="Product updates" align="inline" fieldInline>
         <CheckboxInput defaultChecked />
       </FieldLayout>
-      <FieldLayout label="Community events" align="inline">
+      <FieldLayout label="Community events" align="inline" fieldInline>
         <CheckboxInput />
       </FieldLayout>
     </FieldsetLayout>
@@ -98,7 +98,7 @@ function App() {
       <FieldLayout label="Name">
         <TextInput defaultValue="Not editable" />
       </FieldLayout>
-      <FieldLayout label="Enabled" align="inline">
+      <FieldLayout label="Enabled" align="inline" fieldInline>
         <CheckboxInput checked />
       </FieldLayout>
     </FieldsetLayout>

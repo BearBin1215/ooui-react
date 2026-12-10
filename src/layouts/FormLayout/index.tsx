@@ -13,14 +13,12 @@ export interface FormLayoutProps extends ElementProps<HTMLFormElement> {
   /**
    * Submission URL (native `action`).
    *
-   * **Security**: No URL sanitization is performed (unlike the original's
-   * `OO.ui.isSafeUrl` protocol whitelist). `<form action="javascript:...">`
-   * executes on submission and is not blocked at runtime; validate the protocol
-   * of any untrusted `action`, or it is an XSS vector.
+   * Passed to React without a protocol allowlist. React 18 warns about
+   * `javascript:` in development and React 19 blocks it. Validate untrusted
+   * submission URLs or pass them through `sanitizeUrl`.
    *
-   * 提交地址（原生 `<form>` 的 `action`）。**安全**：不做 URL 净化（越过原版
-   * `OO.ui.isSafeUrl` 的协议白名单）。`<form action="javascript:...">` 会在提交时
-   * 执行且运行期不被拦截，来源不可信的 `action` 须先校验协议，否则构成 XSS。
+   * 提交地址（原生 `<form>` 的 `action`）。React 18 对 `javascript:` 仅在开发构建
+   * 中告警，React 19 会拦截该协议。请先校验不可信的提交地址，或调用 `sanitizeUrl`。
    */
   action?: string;
 

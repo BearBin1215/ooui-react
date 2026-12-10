@@ -97,13 +97,16 @@ export function useInputFilteredOptions<T>({
   // 展开帧的输入值快照：与当前输入一致时展示全部选项——输入框带有残留文本（如点击输入框
   // 重新展开）时，展开帧不会把候选集筛成空。快照随 open 变化在渲染期调整，用 state 而非
   // ref：被丢弃的渲染会使 ref 与 state 不一致
-  const [openFrameInput, setOpenFrameInput] = useState("");
+  const [openFrameInput, setOpenFrameInput] = useState<string | undefined>(
+    open ? inputValue : undefined,
+  );
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
     setPrevOpen(open);
-    if (open) {
-      setOpenFrameInput(inputValue);
-    }
+    setOpenFrameInput(open ? inputValue : undefined);
+  } else if (openFrameInput !== undefined && inputValue !== openFrameInput) {
+    // 输入离开展开帧快照后清除它；再次输入原查询仍按文本过滤。
+    setOpenFrameInput(undefined);
   }
 
   const { filtered, unmatched } = useMemo(() => {
@@ -392,14 +395,13 @@ export function useMenuPopup<T extends string | number>({
       }
       // 缓冲推进后阻止默认（对齐原版onDocumentKeyPress命中可打印字符后的preventDefault，
       // oojs-ui.js:7718-7721）：空格不再滚动页面、不产生默认的文本插入动作。
-      // 原版还调stopPropagation（且监听在document捕获相位），会把事件拦在目标元素之前；
-      // 本工程有意走冒泡（局部化，见DEVIATIONS「等效替代」的菜单键盘通道条），
-      // 故不照搬——代价是目标与祖先的keypress监听者仍会收到该事件
+      // 原版监听在document捕获相位。本工程同样在捕获相位处理，确保目标或祖先的
+      // stopPropagation不会抢先拦截菜单前缀跳转；不调用stopPropagation，保留宿主监听通道。
       event.preventDefault();
     };
-    document.addEventListener("keypress", handleKeyPress);
+    document.addEventListener("keypress", handleKeyPress, true);
     return () => {
-      document.removeEventListener("keypress", handleKeyPress);
+      document.removeEventListener("keypress", handleKeyPress, true);
       prefixSearch.clear();
     };
   }, [keyboardActive, prefixSearchEnabled, searchStateRef, prefixSearch]);

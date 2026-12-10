@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { useRef } from "react";
 import { render } from "vitest-browser-react";
-import { Select } from ".";
+import { Select, SelectBase } from ".";
 import {
   clickElement,
   getRoot,
@@ -42,7 +42,7 @@ it("aria-activedescendant仅随高亮输出在listbox根；focusOwnerRef路径�
     return (
       <>
         <div data-testid="owner" ref={ownerRef} />
-        <Select options={[...OPTIONS]} defaultValue="b" focusOwnerRef={ownerRef} />
+        <SelectBase options={[...OPTIONS]} defaultValue="b" focusOwnerRef={ownerRef} />
       </>
     );
   }
@@ -252,6 +252,16 @@ it("pointercancel中断拖拽：清理按压态，随后的mouseup不提交", as
   options[0]!.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
   await tick();
   expect(onChange).not.toHaveBeenCalled();
+});
+
+it("丢失鼠标松开事件后，下一次拖拽只提交一次选择", async () => {
+  const onChoose = vi.fn<(value: string | number) => void>();
+  const screen = await render(<Select options={[...OPTIONS]} onChoose={onChoose} />);
+  const root = getRoot(screen);
+  const [first, second] = root.querySelectorAll(".oo-ui-optionWidget");
+  first.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+  pressMouse(second);
+  expect(onChoose).toHaveBeenCalledExactlyOnceWith("b");
 });
 
 describe("HTML快照", () => {

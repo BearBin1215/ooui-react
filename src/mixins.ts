@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import {
   ICON_FLAGS,
   type ButtonFlag,
+  type ButtonSizeElement,
   type IconElement,
   type IconFlag,
   type IndicatorElement,
@@ -348,17 +349,18 @@ export function getOptionIconClasses({
 
 /**
  * ButtonElement mixin的类贡献（对齐原版OO.ui.mixin.ButtonElement，Button/ButtonInput/ButtonOption共用）：
- * 根基类 + framed/frameless互斥态 + flagged变体 + 激活/按压态。pressed由调用方取或
+ * 根基类、尺寸类（medium 使用主题默认样式）、边框、flags、激活和按压态。pressed 由调用方取或
  * （内部按压流usePressedState与外部受控按压，如ButtonMenuSelectWidget菜单打开期），
  * 禁用下的按压抑制由本函数的disabled位统一承担（对齐原版isDisabled时不输出按压类）
  */
 export function buttonElementClasses({
+  size = "medium",
   framed = true,
   active,
   disabled,
   pressed,
   flags = [],
-}: {
+}: ButtonSizeElement & {
   /** 是否生成边框（缺省带边框，对齐原版ButtonElement的framed缺省） */
   framed?: boolean;
   /** 是否为激活状态 */
@@ -372,6 +374,8 @@ export function buttonElementClasses({
 }): string {
   return clsx(
     "oo-ui-buttonElement",
+    framed && size === "small" && "oo-ui-buttonElement-size-small",
+    framed && size === "large" && "oo-ui-buttonElement-size-large",
     framed ? "oo-ui-buttonElement-framed" : "oo-ui-buttonElement-frameless",
     flaggedElementClasses(flags),
     active && "oo-ui-buttonElement-active",
@@ -384,8 +388,7 @@ export function buttonElementClasses({
  * setPressed）。原版三个状态各受static门槛把关（selectable/highlightable/pressable），
  * 未开启该能力的选项形态即使收到对应状态也不输出类，故调用方须按原版该类的static值传入
  * 门槛。`oo-ui-optionWidget`根基类由widgetNameClasses('option')输出，不在此重复；
- * aria-selected/aria-checked由调用方按选项语义输出（Radio/Checkbox型选项用checkbox语义，
- * 见dev-docs/DEVIATIONS.md）
+ * aria-selected/aria-checked 由调用方按选项语义输出；CheckboxMultioption 走原生勾选语义。
  */
 export function optionWidgetClasses({
   selected,

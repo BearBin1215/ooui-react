@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { PopupToolGroupBase, type PopupToolGroupBaseProps } from "../PopupToolGroup";
 import { useControlledValue } from "../../hooks";
 import { useMessage } from "../../config";
-import { usePromotedToolNames } from "../Toolbar/context";
+import { usePromotedToolNames, useToolbarPosition } from "../Toolbar/context";
 import type { ToolProps } from "../Tool";
 
 export interface ListToolGroupProps extends Omit<
@@ -110,12 +110,13 @@ export const ListToolGroup = forwardRef<HTMLDivElement, ListToolGroupProps>(
     // 缺省标题经useMessage读取（对齐原版ooui-toolgroup-expand/collapse消息）
     const expandLabel = useMessage("ooui-toolgroup-expand");
     const collapseLabel = useMessage("ooui-toolgroup-collapse");
+    const inverted = useToolbarPosition() === "bottom";
     const extraTools: ToolProps[] = hasCollapsibleTools
       ? [
           {
             name: EXPAND_COLLAPSE_TOOL_NAME,
             label: expanded ? collapseLabel : expandLabel,
-            icon: expanded ? "collapse" : "expand",
+            icon: expanded === inverted ? "expand" : "collapse",
             onSelect: () => commitExpanded((prev) => !prev),
           },
         ]

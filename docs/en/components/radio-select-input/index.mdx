@@ -85,7 +85,7 @@ export default App;
 
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
-| `options` | The option set; each item has `value` and `children` (the option text), `disabled` supported | `RadioSelectInputOptionProps[]` | — |
+| `options` | The option set; each item has `value` and `children` (the option text), with optional `disabled` and `flags` | `RadioSelectInputOptionProps[]` | — |
 | `value` | Current value (controlled; passing it enables controlled mode) | `string \| number` | — |
 | `defaultValue` | Initial value for uncontrolled use | `string \| number` | — |
 | `onChange` | Value change callback (the second argument is the radio's native change event, carried on click reselection; keyboard reselection and the focus auto-select update silently, matching the original, with no event) | `ChangeHandler<string \| number, HTMLInputElement>` | — |

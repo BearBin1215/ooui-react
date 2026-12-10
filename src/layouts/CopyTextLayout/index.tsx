@@ -60,9 +60,9 @@ export interface CopyTextLayoutProps extends Omit<FieldLayoutProps, "children"> 
   buttonProps?: Partial<ButtonProps>;
 
   /**
-   * Copy-finished callback, carrying whether the copy succeeded.
+   * Reports whether copying succeeded once the attempt settles.
    *
-   * 复制结束回调，入参为是否复制成功。
+   * 复制操作结束后报告是否成功。
    */
   onCopyResult?: (copied: boolean) => void;
 }

@@ -11,12 +11,9 @@ export interface ActionFieldLayoutProps extends FieldLayoutProps {
   button?: ReactNode;
 
   /**
-   * Whether the field control is a span-rooted inline control (e.g. CheckboxInput /
-   * ButtonInput); decides whether the input wrapper renders as a span or a div.
-   * Passing it wrongly has no visual consequence.
+   * Use span elements for both field wrappers. Defaults to false.
    *
-   * 字段控件是否为 span 根元素的内联控件（如 CheckboxInput / ButtonInput），
-   * 决定输入区包装元素为 span 还是 div。传错无视觉后果。
+   * 字段区和输入区是否使用 span 包装，默认 false。
    */
   fieldInline?: boolean;
 }
@@ -42,6 +39,7 @@ export const ActionFieldLayout = forwardRef<HTMLDivElement, ActionFieldLayoutPro
       <FieldLayout
         {...rest}
         align={align}
+        fieldInline={fieldInline}
         className={clsx(className, "oo-ui-actionFieldLayout")}
         ref={ref}
       >

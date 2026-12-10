@@ -34,7 +34,7 @@ export default App;
 
 ## 对齐方向
 
-`align` 决定标签与控件的排布：`left`（默认，标签在左）、`right`（标签在右）、`top`（标签在上）、`inline`（标签与控件同行，常用于复选框、单选框）。传 `inline` 不会自动降级（原版在字段根元素非 span 时会降级为 `top`），传入前保证字段根元素为内联形态。{/* deviations: dev-fieldlayout-inline */}
+`align` 支持 `left`、`right`、`top` 和 `inline`，默认为 `left`。复选框等内联字段可以同时传 `align="inline"` 和 `fieldInline`。块级字段请选择 `top` 等合适的排布。本库按传入的 `align` 渲染。 {/* deviations: dev-fieldlayout-inline */}
 
 ```tsx preview
 import { CheckboxInput, FieldLayout, TextInput } from "ooui-react";
@@ -48,7 +48,7 @@ function App() {
       <FieldLayout label="标签在上" align="top">
         <TextInput />
       </FieldLayout>
-      <FieldLayout label="同行（复选框）" align="inline">
+      <FieldLayout label="同行（复选框）" align="inline" fieldInline>
         <CheckboxInput defaultChecked />
       </FieldLayout>
     </div>
@@ -112,6 +112,7 @@ export default App;
 | `label` | 标签内容 | `ReactNode` | — |
 | `invisibleLabel` | 标签视觉隐藏（保留可访问名称） | `boolean` | `false` |
 | `align` | 标签对齐方向 | `'left' \| 'right' \| 'top' \| 'inline'` | `'left'` |
+| `fieldInline` | 为 `true` 时用 `span` 包装字段，否则用 `div` | `boolean` | `false` | {/* deviations: dev-fieldinline */}
 | `title` | 标签的提示文本（写在标签元素上） | `string` | — |
 | `disabled` | 给布局加禁用样式类（不下发给控件） | `boolean` | `false` |
 | `...rest` | 原生 `div` 属性（`className`、`id`、`data-*` 等）直传根元素 | `HTMLAttributes<HTMLDivElement>` | — |

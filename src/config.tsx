@@ -91,16 +91,15 @@ export interface OOUIConfig {
    * Portal container for floating panels (Popup / MenuSelect / PopupToolGroup),
    * receiving the anchor element. **When unset**, a panel inside a dialog portals
    * to that dialog's window-manager root (staying in the dialog's subtree); others
-   * fall back to `document.body`. When set, it always wins and even in-dialog
-   * panels use it — they then no longer share the dialog's content isolation and
-   * z-stacking, which the container must handle itself. The container should not
-   * establish a new positioning context (panels are absolutely positioned by page
-   * coordinates).
+   * fall back to `document.body`. A configured container takes priority.
+   * Containers in the dialog's isolated background become inert, along with
+   * their popups. Use a container that supports absolute positioning in page
+   * coordinates.
    *
    * 浮层 portal 容器（Popup / MenuSelect / PopupToolGroup 面板），入参为浮层的
    * 锚点元素。**未配置时**弹窗子树内的浮层 portal 到该弹窗的管理器根，其余
-   * 回落 `document.body`；配置后始终优先。容器不应建立新的定位上下文（浮层按
-   * 页面坐标绝对定位）。
+   * 回落 `document.body`。配置的容器优先。弹窗背景中被隔离的容器及其中的浮层
+   * 都会变得不可操作。容器须兼容基于页面坐标的绝对定位。
    */
   getPortalContainer?: (trigger: HTMLElement) => HTMLElement;
 

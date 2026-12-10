@@ -1,14 +1,16 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { useDismissablePopover } from "./dismiss";
 
 function Harness({
+  children,
   enabled = true,
   dismissOnClick,
   onClose,
   onEscape,
 }: {
+  children?: ReactNode;
   enabled?: boolean;
   dismissOnClick?: boolean;
   onClose: () => void;
@@ -25,6 +27,7 @@ function Harness({
   return (
     <div ref={insideRef} data-testid="inside">
       内部
+      {children}
     </div>
   );
 }
@@ -121,6 +124,46 @@ it("已被defaultPrevented的Escape不处理", async () => {
   getInside(screen).dispatchEvent(event);
   expect(onClose).not.toHaveBeenCalled();
   expect(onEscape).not.toHaveBeenCalled();
+});
+
+it.each([true, false])(
+  "同批开启=%s 时，一次 Escape 通知内外层浮层",
+  async (openTogether) => {
+    const closeOuter = vi.fn<() => void>();
+    const closeInner = vi.fn<() => void>();
+    const nested = (inner: boolean) => (
+      <Harness onClose={closeOuter}>{inner && <Harness onClose={closeInner} />}</Harness>
+    );
+    const screen = await render(nested(openTogether));
+    if (!openTogether) {
+      await screen.rerender(nested(true));
+    }
+    const inner = getInside(screen).querySelector('[data-testid="inside"]')!;
+    pressEscape(inner);
+    expect(closeOuter).toHaveBeenCalledOnce();
+    expect(closeInner).toHaveBeenCalledOnce();
+  },
+);
+
+it("外部元素停止冒泡时仍可通过 mousedown 或 click 关闭浮层", async () => {
+  const onClose = vi.fn<() => void>();
+  const screen = await render(
+    <>
+      <Harness onClose={onClose} dismissOnClick />
+      <button
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+      >
+        外部
+      </button>
+    </>,
+  );
+  const outside = screen.container.querySelector("button")!;
+  fire(outside, "click");
+  expect(onClose).toHaveBeenCalledOnce();
+  fire(outside, "mousedown");
+  fire(outside, "click");
+  expect(onClose).toHaveBeenCalledTimes(2);
 });
 
 it("enabled翻转：打开后挂监听、关闭后撤下（不吞外层浮层的Escape）", async () => {

@@ -85,8 +85,9 @@ function contributorClasses(): Set<string> {
   // LabelElement 的 label 元素类（-label 根类与 invisible 裁剪类）
   collect(used, labelElementLabelClasses(true));
   collect(used, labelElementLabelClasses(false));
-  // ButtonElement：framed/frameless、active、pressed
-  collect(used, buttonElementClasses({ framed: true, active: true, pressed: true }));
+  // ButtonElement：尺寸、framed/frameless、active、pressed
+  collect(used, buttonElementClasses({ size: "small", active: true, pressed: true }));
+  collect(used, buttonElementClasses({ size: "large" }));
   collect(used, buttonElementClasses({ framed: false }));
   // OptionWidget：selected/highlighted/pressed
   collect(

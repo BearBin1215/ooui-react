@@ -152,7 +152,7 @@ function FieldsetComparePage() {
             <FieldLayout label="用户名" align="top">
               <TextInput />
             </FieldLayout>
-            <FieldLayout label="记住我" align="inline">
+            <FieldLayout label="记住我" align="inline" fieldInline>
               <CheckboxInput />
             </FieldLayout>
             <FieldLayout label="标签在右" align="right">

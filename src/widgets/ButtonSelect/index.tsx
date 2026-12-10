@@ -66,6 +66,7 @@ export const ButtonSelect = forwardRef<HTMLDivElement, ButtonSelectProps>(
       tabIndex,
       value,
       onKeyDown,
+      onFocus,
       onMouseDown,
       onMouseUp,
       onMouseLeave,
@@ -84,6 +85,7 @@ export const ButtonSelect = forwardRef<HTMLDivElement, ButtonSelectProps>(
       handleMouseUp,
       handleMouseLeave,
       handleKeyDown,
+      handleFocus,
       optionElementId,
       activeDescendant,
     } = useDirectSelect<string | number>({
@@ -93,6 +95,7 @@ export const ButtonSelect = forwardRef<HTMLDivElement, ButtonSelectProps>(
       disabled,
       options,
       onKeyDown,
+      onFocus,
       onMouseDown,
       onMouseUp,
       onMouseLeave,
@@ -128,6 +131,7 @@ export const ButtonSelect = forwardRef<HTMLDivElement, ButtonSelectProps>(
         aria-labelledby={mergeAriaLabelledBy(fieldLabelId, ariaLabelledBy)}
         tabIndex={resolveTabIndex(tabIndex, disabled)}
         onKeyDown={handleKeyDown}
+        onFocus={handleFocus}
         onMouseUp={handleMouseUp}
         onMouseDown={handleMouseDown}
         onMouseLeave={handleMouseLeave}

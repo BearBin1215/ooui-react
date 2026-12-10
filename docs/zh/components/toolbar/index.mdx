@@ -172,7 +172,7 @@ export default App;
 工具带 `popup` 配置时成为“弹出工具”：点击工具会开合浮层，浮层展开期间工具呈激活态。浮层内容由 `popup.popupContent` 给出，显隐可用 `open` / `defaultOpen` / `onOpenChange` 受控。`onSelect` 仍在每次选中时触发（与开合独立，不会因配了 `popup` 而失效）；浮层方位固定在工具下方（bottom 工具栏为上方），`autoFlip` 缺省关闭、可显式开启；`container` / `autoClose` / `position` 由工具自身接管，不可覆盖。
 
 :::warning 与原版的差异
-弹出工具不要放进 `ListToolGroup` / `MenuToolGroup` 组内：选中工具会先收起组面板，浮层锚点随之失效——原版表现为浮层不显示，本工程浮层仍会渲染但错位到视口左上角。弹出工具请放 Bar 组。{/* deviations: dev-popup-tool-in-list */}
+弹出工具请放 Bar 组。选中 List 或 Menu 组中的工具会收起组面板并隐藏锚点，原版和本库的浮层都可能因此错位。 {/* deviations: dev-popup-tool-in-list */}
 :::
 
 ```tsx preview
@@ -357,7 +357,7 @@ function App() {
 export default App;
 ```
 
-与原版同名的 `promoteToBar` 相比：原版另接受工具工厂选择器（`{ group: '...' }`、`'*'`），本工程工具不经工厂注册，只接受显式工具名；原版只在窗口 resize 时重算，本工程栏宽变化（含容器尺寸变化）即重算，可提升工具集变化时重新测量宽度。{/* deviations: dev-toolbar-promote-to-bar */}
+`promoteToBar` 接受显式工具名。工具进入或离开 Bar 时会重新挂载，未受控的开合态回到 `defaultOpen`，焦点也可能丢失。需要保持开合态时，请在工具组外控制 `popup.open`。 {/* deviations: dev-toolbar-promote-to-bar */}
 
 ## 窄栏与位置
 
@@ -450,8 +450,6 @@ export default App;
 - **窄栏下 handle 的 tooltip 始终按生效的 `label` 兜底**。{/* deviations: dev-popuptoolgroup-title */}
 - **面板铺满容器宽时纵向仍按可视区限制高度并内部滚动**（工具始终可达）。{/* deviations: dev-panel-maxheight */}
 - **工具组增减后窄栏判定基准自动重测**，动态增减工具组的场景窄栏判定保持正确。{/* deviations: dev-narrow-threshold-reset */}
-- **工具提升（`promoteToBar`）只接受显式工具名，提升集变化时工具会重新挂载**：原版另支持工具工厂选择器（`{ group }` / `'*'`），且移动既有 DOM 节点、保留未受控浮层的开合态；本工程工具不经工厂注册，提升集变化时非受控的 `popup.open` 回到 `defaultOpen`、焦点回到文档。{/* deviations: dev-toolbar-promote-to-bar */}
-- **工具栏置于底部（`position="bottom"`）时 More / Fewer 的箭头方向与原版相反**，功能不受影响。{/* deviations: dev-listtoolgroup-icons */}
 
 ## 另见
 

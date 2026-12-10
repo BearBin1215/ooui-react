@@ -23,6 +23,7 @@ import { useButtonGroupDisabled } from "../ButtonGroup/context";
 import { isActivationKey } from "../../utils";
 import type {
   AccessKeyedElement,
+  ButtonSizeElement,
   ButtonFlag,
   IconElement,
   IndicatorElement,
@@ -52,6 +53,7 @@ export interface ButtonProps
   extends
     Omit<WidgetProps<HTMLSpanElement>, "onClick" | "rel">,
     AccessKeyedElement,
+    ButtonSizeElement,
     IconElement,
     IndicatorElement {
   /**
@@ -87,14 +89,12 @@ export interface ButtonProps
    *
    * 链接地址（写在内部 `<a>` 上）
    *
-   * **Security**: this component does not sanitize `href` (bypassing the original
-   * `OO.ui.isSafeUrl` allowlist) and React does not block dangerous schemes such as
-   * `javascript:` at runtime either — validate the protocol yourself for untrusted
-   * values, or use the exported `sanitizeUrl`.
+   * Passed to React without a protocol allowlist. React 18 warns about
+   * `javascript:` in development and React 19 blocks it. Validate untrusted
+   * links or pass them through `sanitizeUrl`.
    *
-   * **安全**：本组件不净化 `href`（越过原版 `OO.ui.isSafeUrl` 的协议白名单），React 运行期
-   * 也不拦截 `javascript:` 一类危险协议，故来源不可信的 `href` 须由调用方先校验协议，
-   * 否则构成 XSS；需要组件层净化时用导出的 `sanitizeUrl`。
+   * 本组件直接将链接交给 React。React 18 对 `javascript:` 仅在开发构建中告警，
+   * React 19 会拦截该协议。请先校验不可信的链接，或调用 `sanitizeUrl`。
    */
   href?: string;
 
@@ -209,6 +209,7 @@ export const Button = forwardRef<HTMLSpanElement, ButtonInternalProps>(
       className,
       disabled,
       framed = true,
+      size,
       invisibleLabel,
       flags = [],
       href,
@@ -297,6 +298,7 @@ export const Button = forwardRef<HTMLSpanElement, ButtonInternalProps>(
         ...widgetNames,
       ),
       buttonElementClasses({
+        size,
         framed,
         active,
         disabled: isDisabled,

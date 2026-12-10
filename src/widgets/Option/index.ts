@@ -55,16 +55,11 @@ export type OptionProps<T = HTMLDivElement> = WidgetProps<T> &
 /**
  * Flagged-option props: a flag tints the option's icon / indicator with the
  * matching theme variant (progressive / destructive / error / warning /
- * success / invert). Only offered to option shapes that have an icon / indicator
- * slot (MenuOption / OutlineOption / MenuSectionOption / ButtonOption); plain
- * label options (TabOption / RadioOption / CheckboxMultioption) have nothing to
- * tint, so they do not open it.
+ * success / invert). This type is shared by options with icon or indicator slots.
  *
  * 选项的标志集（对齐原版 OptionWidget 混入的 FlaggedElement）：标志使选项的
  * 图标 / 指示器呈现对应的主题变体（progressive / destructive / error / warning /
- * success / invert）。只开放给带图标 / 指示器槽位的选项形态（MenuOption /
- * OutlineOption / MenuSectionOption / ButtonOption）；纯标签选项（TabOption /
- * RadioOption / CheckboxMultioption）无着色对象，不开放。
+ * success / invert）。带图标或指示器的选项共用此类型。
  */
 export interface OptionFlaggedElement {
   /**

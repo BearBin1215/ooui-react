@@ -112,7 +112,7 @@ it("键盘直选：←→↑↓在可选值间环绕改选并跳过禁用项，E
 it("点击选项后焦点移入组根：无需先聚焦即可方向键改选（略优于原版）", async () => {
   const onChange = vi.fn<(value: string | number) => void>();
   const screen = await render(
-    <ButtonSelect options={[...OPTIONS]} defaultValue="a" onChange={onChange} />,
+    <ButtonSelect options={[...OPTIONS]} onChange={onChange} />,
   );
   const root = getRoot(screen);
   const outside = document.createElement("button");
@@ -122,6 +122,7 @@ it("点击选项后焦点移入组根：无需先聚焦即可方向键改选（�
   pressMouse(getOption(screen, "乙"));
   await tick();
   expect(document.activeElement).toBe(root);
+  expect(onChange).toHaveBeenCalledExactlyOnceWith("b");
   // 点击已提交b；b的下一项丙禁用：←→环绕回首项甲
   pressKey(root, "ArrowRight");
   await tick();

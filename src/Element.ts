@@ -140,3 +140,17 @@ export interface IndicatorElement {
  * 按钮标志：图标配色变体之外，扩展按钮专属的 primary / safe / back / close。
  */
 export type ButtonFlag = IconFlag | "primary" | "safe" | "back" | "close";
+
+/**
+ * Button size props shared by ButtonElement consumers.
+ *
+ * ButtonElement 消费组件共用的尺寸参数。
+ */
+export interface ButtonSizeElement {
+  /**
+   * Framed button size, styled by the OOUI theme. Defaults to medium.
+   *
+   * 有边框按钮的尺寸，由 OOUI 主题提供样式，默认 medium。
+   */
+  size?: "small" | "medium" | "large";
+}

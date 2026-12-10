@@ -43,10 +43,10 @@ function App() {
       label="通知偏好"
       help="关闭后仍会收到系统安全类通知。"
     >
-      <FieldLayout label="产品动态" align="inline">
+      <FieldLayout label="产品动态" align="inline" fieldInline>
         <CheckboxInput defaultChecked />
       </FieldLayout>
-      <FieldLayout label="社区活动" align="inline">
+      <FieldLayout label="社区活动" align="inline" fieldInline>
         <CheckboxInput />
       </FieldLayout>
     </FieldsetLayout>
@@ -98,7 +98,7 @@ function App() {
       <FieldLayout label="姓名">
         <TextInput defaultValue="不可编辑" />
       </FieldLayout>
-      <FieldLayout label="已启用" align="inline">
+      <FieldLayout label="已启用" align="inline" fieldInline>
         <CheckboxInput checked />
       </FieldLayout>
     </FieldsetLayout>

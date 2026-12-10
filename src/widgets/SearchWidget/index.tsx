@@ -8,7 +8,7 @@ import {
 } from "react";
 import clsx from "clsx";
 import { SearchInput, type SearchInputProps } from "../SearchInput";
-import { Select, type SelectOptionProps } from "../Select";
+import { SelectBase, type SelectOptionProps } from "../Select";
 import { getWidgetClassName } from "../../mixins";
 import {
   findRelativeSelectableItem,
@@ -172,7 +172,7 @@ export const SearchWidget = forwardRef<HTMLDivElement, SearchWidgetProps>(
       >
         {/* 原版DOM顺序为results在前、query在后（两者均绝对定位，视觉由主题CSS接管） */}
         <div className="oo-ui-searchWidget-results">
-          <Select
+          <SelectBase
             options={results}
             highlightedValue={highlightedValue}
             onHighlightedChange={setHighlightedValue}

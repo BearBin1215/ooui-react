@@ -130,7 +130,7 @@ export default App;
 
 ## 与原版的差异
 
-- `step` / `buttonStep` / `pageStep` 传非正值时，原版在构造期直接抛错；本工程开发期告警一次，并按给定值照常渲染。{/* deviations: dev-numberinput-step */}
+- 非正的 `step`、`buttonStep` 或 `pageStep` 在开发期告警。`step={0}` 按未指定处理，允许小数并采用默认按钮步距。 {/* deviations: dev-numberinput-step */}
 - `allowInteger` / `isInteger` 作为兼容项保留：设置后等价于强制 `step={1}`，开发期告警提示迁移（原版静默采纳），新代码请直接用 `step`。{/* deviations: dev-allow-integer */}
 
 ## 另见

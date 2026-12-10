@@ -72,6 +72,7 @@ export const TabSelect = forwardRef<HTMLDivElement, TabSelectProps>(
       disabled,
       tabIndex,
       onKeyDown,
+      onFocus,
       onMouseDown,
       onMouseUp,
       onMouseLeave,
@@ -93,6 +94,7 @@ export const TabSelect = forwardRef<HTMLDivElement, TabSelectProps>(
       handleMouseUp,
       handleMouseLeave,
       handleKeyDown,
+      handleFocus,
       optionElementId,
       activeDescendant,
     } = useDirectSelect<string | number>({
@@ -102,6 +104,7 @@ export const TabSelect = forwardRef<HTMLDivElement, TabSelectProps>(
       disabled,
       options,
       onKeyDown,
+      onFocus,
       onMouseDown,
       onMouseUp,
       onMouseLeave,
@@ -152,6 +155,7 @@ export const TabSelect = forwardRef<HTMLDivElement, TabSelectProps>(
         aria-activedescendant={activeDescendant}
         tabIndex={resolveTabIndex(tabIndex, disabled)}
         onKeyDown={handleKeyDown}
+        onFocus={handleFocus}
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseLeave}

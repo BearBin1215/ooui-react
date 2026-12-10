@@ -61,13 +61,15 @@ export default App;
 
 ## Keyboard
 
+When the group itself receives focus with no selection, it selects the first enabled option.
+
 After a click, focus moves into the group automatically (slightly better than the original, which leaves focus where it was so the arrow keys stay dead), and ↑↓←→ then **cycle among non-disabled items and select directly**; Enter re-affirms the current item. Pressing Tab also moves focus into the group. This is the "direct-select family" keyboard model (shared by [TabSelect](../tab-select/index.mdx) and [RadioSelect](../radio-select/index.mdx)).
 
 ## API
 
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
-| `options` | Option set (**required**); each item has `value` and `children` (text), optionally `icon` / `indicator` / `flags` / `framed` / `disabled` | `ButtonSelectOptionProps[]` | — |
+| `options` | Option set (**required**); each item has `value` and `children` (text), optionally `icon` / `indicator` / `flags` / `framed` / `size` / `disabled` | `ButtonSelectOptionProps[]` | — |
 | `value` | Current selected value (controlled) | `string \| number` | — |
 | `defaultValue` | Initial selected value for uncontrolled use | `string \| number` | — |
 | `onChange` | Selected-value change callback (value-first) | `ChangeHandler<string \| number>` | — |

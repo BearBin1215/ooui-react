@@ -293,10 +293,7 @@ describe("getVisibleBounds（滚动容器可视区边界）", () => {
   });
 });
 
-describe("scrollOptionIntoView（选项滚入就近可滚动容器，不触达window）", () => {
-  // browser环境（真实布局）：菜单高亮滚动的位置。核心回归——收起菜单停到屏外哨兵位时
-  // 不得把整页拽到顶部（就近容器为文档根即不滚，见函数注释与DEVIATIONS dev-select-scroll-into-view）
-
+describe("scrollOptionIntoView（选项滚入就近可滚动容器）", () => {
   /** 造一个可纵向滚动的容器（60px高）内含6个30px选项（内容180px、可滚） */
   const makeScrollList = () => {
     const container = document.createElement("div");
@@ -348,22 +345,29 @@ describe("scrollOptionIntoView（选项滚入就近可滚动容器，不触达wi
     }
   });
 
-  it("就近可滚动容器为文档根时不滚页面（收起菜单停屏外哨兵位的回归）", () => {
+  it("就近可滚动容器为文档根时，向下及向上滚入当前视口", () => {
     const spacer = document.createElement("div");
     spacer.style.cssText = "height:5000px;";
     document.body.appendChild(spacer);
-    // 非滚动列表（overflow visible），停在屏外哨兵位：就近容器回落documentElement
     const list = document.createElement("div");
-    list.style.cssText = "position:absolute;top:-9999px;left:-9999px;width:120px;";
+    list.style.cssText = "position:absolute;top:2000px;left:0;width:120px;";
     const opt = document.createElement("div");
     opt.style.cssText = "height:30px;";
     list.appendChild(opt);
     document.body.appendChild(list);
+    const first = document.createElement("div");
+    first.style.cssText = "position:absolute;top:100px;height:30px;";
+    spacer.appendChild(first);
     window.scrollTo(0, 400);
     try {
       const before = window.scrollY;
       scrollOptionIntoView(opt);
-      expect(window.scrollY).toBe(before); // 页面纹丝不动，不跳顶
+      expect(window.scrollY).toBeGreaterThan(before);
+      expect(opt.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        document.documentElement.clientHeight + 1,
+      );
+      scrollOptionIntoView(first);
+      expect(first.getBoundingClientRect().top).toBeCloseTo(0);
     } finally {
       spacer.remove();
       list.remove();

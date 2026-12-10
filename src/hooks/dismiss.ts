@@ -2,10 +2,14 @@ import { useEffect } from "react";
 import { resolveElement, type ElementOrRef } from "../utils";
 import { useLatestRef } from "./refs";
 
+/** 本 hook 已接收的 Escape；同一事件继续通知其余开启的浮层。 */
+const handledEscapeEvents = new WeakSet<KeyboardEvent>();
+
 /**
  * 浮层关闭：点击浮层与锚点之外或按Escape时请求关闭。滚动条目标（documentElement）不触发关闭。
  * Escape在捕获阶段处理并`stopPropagation`——先于React根容器上的冒泡处理器（如Dialog的
- * onKeyDown），且使嵌套浮层只关最内层；已`defaultPrevented`的Escape不重复处理。
+ * onKeyDown）。一次 Escape 关闭全部开启的浮层，与原版 PopupWidget.onDocumentKeyDown
+ * （oojs-ui.js:6203–6212）一致。浮层共用这次事件；外部提前取消的事件不处理。
  * `onEscape`在Escape触发关闭后附加执行（捕获层吞键后组件的onKeyDown收不到该事件，原版经
  * 输入框keydown处理的附带动作须经此回调补齐）。回调与忽略目标经ref读取最新，内联函数不
  * 导致监听反复重挂。键位与外部点击的完整规则见dev-docs/comparison-guide.md「事件与键盘」
@@ -65,21 +69,25 @@ export function useDismissablePopover({
       handleMouseEvent(event, true);
     const handleClick = (event: globalThis.MouseEvent) => handleMouseEvent(event, false);
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) {
-        onCloseRef.current();
-        onEscapeRef.current?.();
+      if (
+        event.key === "Escape" &&
+        (!event.defaultPrevented || handledEscapeEvents.has(event))
+      ) {
+        handledEscapeEvents.add(event);
         event.preventDefault();
         event.stopPropagation();
+        onCloseRef.current();
+        onEscapeRef.current?.();
       }
     };
-    document.addEventListener("mousedown", handleMouseDown);
+    document.addEventListener("mousedown", handleMouseDown, true);
     if (dismissOnClick) {
-      document.addEventListener("click", handleClick);
+      document.addEventListener("click", handleClick, true);
     }
     document.addEventListener("keydown", handleKeyDown, true);
     return () => {
-      document.removeEventListener("mousedown", handleMouseDown);
-      document.removeEventListener("click", handleClick);
+      document.removeEventListener("mousedown", handleMouseDown, true);
+      document.removeEventListener("click", handleClick, true);
       document.removeEventListener("keydown", handleKeyDown, true);
     };
   }, [enabled, dismissOnClick, onCloseRef, ignoreRef, onEscapeRef]);

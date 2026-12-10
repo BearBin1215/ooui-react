@@ -205,9 +205,7 @@ export function useTagValues({
     [currentValue, removeTagAt],
   );
 
-  // 非法标签集变化时通知调用方（只读派生，不提交值）。上一次结果以ref承载：
-  // 首个渲染不派发，内容不变（含父级未采纳回调）时也不重复派发，
-  // 对齐原版toggleValid的`if (this.valid !== valid)`守卫
+  // 首次渲染的非法标签集作为比较基线。内容变化时报告非法值，不提交新的标签集合。
   const onInvalidTagsChangeRef = useLatestRef(onInvalidTagsChange);
   const prevInvalidTagsRef = useRef(invalidTagValues);
   useEffect(() => {

@@ -11,7 +11,7 @@ const OPTIONS = [
 ] as const;
 
 const getOptions = (screen: { container: Element }) => [
-  ...getRoot(screen).querySelectorAll<HTMLElement>("[role=checkbox]"),
+  ...getRoot(screen).querySelectorAll<HTMLElement>(".oo-ui-checkboxMultioptionWidget"),
 ];
 const getOption = (screen: { container: Element }, name: string) =>
   getOptions(screen).find((option) => option.textContent === name)!;
@@ -30,7 +30,7 @@ it("结构：multiselect/checkboxMultiselect类链，选项置于group容器", a
   expect(root).toHaveClass("oo-ui-multiselectWidget");
   expect(root).toHaveClass("oo-ui-checkboxMultiselectWidget");
   expect(root.querySelector(".oo-ui-multiselectWidget-group")!).toBeTruthy();
-  expect(root.querySelectorAll("[role=checkbox]")).toHaveLength(4);
+  expect(root.querySelectorAll(".oo-ui-checkboxMultioptionWidget")).toHaveLength(4);
 });
 
 it("非受控：点击勾选/取消勾选，onChange携带完整值数组", async () => {
@@ -43,7 +43,7 @@ it("非受控：点击勾选/取消勾选，onChange携带完整值数组", asyn
   expect(onChange).toHaveBeenCalledOnce();
   expect(onChange.mock.calls[0]?.[0]).toEqual(["a"]);
   expect(getOption(screen, "甲")).toHaveClass("oo-ui-multioptionWidget-selected");
-  expect(getOption(screen, "甲")).toHaveAttribute("aria-checked", "true");
+  expect(getInput(screen, "甲").checked).toBe(true);
 
   clickElement(getInput(screen, "乙"));
   await tick();
@@ -60,7 +60,7 @@ it("defaultValue设定初始选中集合", async () => {
     <CheckboxMultiselect options={[...OPTIONS]} defaultValue={["a", "d"]} />,
   );
   expect(getOption(screen, "甲")).toHaveClass("oo-ui-multioptionWidget-selected");
-  expect(getOption(screen, "丁")).toHaveAttribute("aria-checked", "true");
+  expect(getInput(screen, "丁").checked).toBe(true);
   expect(getOption(screen, "乙")).not.toHaveClass("oo-ui-multioptionWidget-selected");
 });
 
@@ -92,14 +92,14 @@ it("Shift+点击范围选择：从上次点击项到当前项统一置为当前�
   clickElement(getInput(screen, "丁"), { shiftKey: true });
   await tick();
   expect(onChange.mock.calls[1]?.[0]).toEqual(["a", "b", "d"]);
-  expect(getOption(screen, "乙")).toHaveAttribute("aria-checked", "true");
-  expect(getOption(screen, "丙")).toHaveAttribute("aria-checked", "false");
+  expect(getInput(screen, "乙").checked).toBe(true);
+  expect(getInput(screen, "丙").checked).toBe(false);
 
   // 再Shift+点击乙（当前已勾选）：区间乙丙丁统一取消勾选，丙保持原状
   clickElement(getInput(screen, "乙"), { shiftKey: true });
   await tick();
   expect(onChange.mock.calls[2]?.[0]).toEqual(["a"]);
-  expect(getOption(screen, "丁")).toHaveAttribute("aria-checked", "false");
+  expect(getInput(screen, "丁").checked).toBe(false);
 });
 
 it("方向键焦点导航：↑↓在非禁用项间移动焦点并环绕，跳过禁用项", async () => {
@@ -127,7 +127,7 @@ it("组禁用：全部选项随组禁用（含未声明disabled的项），点�
   const root = getRoot(screen);
   expect(root).toHaveClass("oo-ui-widget-disabled");
   expect(root).toHaveAttribute("aria-disabled", "true");
-  for (const option of root.querySelectorAll("[role=checkbox]")) {
+  for (const option of root.querySelectorAll(".oo-ui-checkboxMultioptionWidget")) {
     expect(option).toHaveClass("oo-ui-widget-disabled");
     expect(option).toHaveAttribute("aria-disabled", "true");
   }

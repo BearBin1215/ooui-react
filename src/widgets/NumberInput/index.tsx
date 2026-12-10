@@ -72,9 +72,10 @@ export interface NumberInputProps
   max?: number;
 
   /**
-   * Validity step (the value must be a multiple); decimals unrestricted by default.
+   * Validity step. Omit it to allow any decimal. Zero warns in development and
+   * renders the native step as `any`.
    *
-   * 合法性步距（值需为其倍数），缺省不限制小数
+   * 合法性步距，省略时不限制小数。传零时开发期告警，原生输入使用 `step="any"`。
    */
   step?: number;
 
@@ -192,7 +193,9 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
   ) => {
     // 对齐原版构造逻辑：allowInteger/isInteger为废弃兼容配置，置位时强制step=1（覆盖显式传入值）；
     // buttonStep与pageStep缺省值见DEFAULT_STEP与PAGE_STEP_MULTIPLIER
-    const step = allowInteger || isInteger ? DEFAULT_STEP : stepProp;
+    const requestedStep = allowInteger || isInteger ? DEFAULT_STEP : stepProp;
+    // 零步距按未指定处理，使原生属性、软校验和默认步进使用同一规则。
+    const step = requestedStep === 0 ? undefined : requestedStep;
     const buttonStep = buttonStepProp ?? step ?? DEFAULT_STEP;
     const pageStep = pageStepProp ?? buttonStep * PAGE_STEP_MULTIPLIER;
     // 废弃别名置位时开发期告警一次（原版静默采纳，见DEVIATIONS「等效替代」的NumberInput条）；
@@ -209,7 +212,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
         );
       }
       for (const [stepName, stepValue] of [
-        ["step", step],
+        ["step", requestedStep],
         ["buttonStep", buttonStep],
         ["pageStep", pageStep],
       ] as const) {
@@ -220,7 +223,7 @@ export const NumberInput = forwardRef<HTMLDivElement, NumberInputProps>(
           );
         }
       }
-    }, [allowInteger, isInteger, step, buttonStep, pageStep]);
+    }, [allowInteger, isInteger, requestedStep, buttonStep, pageStep]);
     const { value: currentValue, commit } = useControlledValue<
       number | "",
       ChangeEvent<HTMLInputElement>

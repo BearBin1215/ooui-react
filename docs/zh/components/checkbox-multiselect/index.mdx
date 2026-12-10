@@ -126,7 +126,6 @@ export default App;
 - 每个选项的原生 `<input type="checkbox">` 都在 Tab 序中；↑↓←→ 提供组内快捷移动——在**非禁用项**之间环绕移动焦点（与 `RadioSelect` 不同，只移动焦点、**不直接改选**），空格切换当前项勾选。
 - `Shift+点击` 的范围选择以「上一次点击（或空格切换）的项」为起点。
 - `onChange` 的第二个参数是触发本次变化的原生 `change` 事件。
-- 选项根元素带 `role='checkbox'` 与 `aria-checked`（原版选项根无 role、仅以选中类表达），读屏器可直接读到各选项状态。{/* deviations: dev-multioption-role */}
 
 ## API
 

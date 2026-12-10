@@ -35,7 +35,7 @@ It also works without a wrapper: English copy, popups mounted to `document.body`
 
 `getPortalContainer` decides where popups (dropdown menus, popup panels, `Popup`) mount. By default they mount to `document.body`; **popups inside a dialog** mount to that dialog's container, so they stack and are isolated along with the dialog.
 
-Once this option is set, it always wins — including popups inside a dialog, in which case those popups are no longer isolated with the dialog and stacking is left to the container. The container should not establish a new positioning context (popups are absolutely positioned against page coordinates). {/* deviations: dev-float-portal */}
+Use `getPortalContainer(trigger)` to select a container by its anchor, or configure a subtree with a nested provider. The container must support absolute positioning in page coordinates. For dialogs, check whether the chosen container is subject to dialog isolation. {/* deviations: dev-float-portal */}
 
 ## Mobile mode
 
@@ -125,7 +125,7 @@ export default App;
 
 ### Supported languages
 
-Language packs follow the languages of the original OOUI `dist/i18n`: 222 in total, imported by MediaWiki language code (`ooui-react/locales/<code>`); language packs are loaded on demand and don't affect each other's bundle size. `en` is the built-in default baseline, always part of the main bundle, and doesn't need importing; any key missing from a pack falls back to its English default, key by key.
+Language packs follow the languages of the original OOUI `dist/i18n`: 223 in total, imported by MediaWiki language code (`ooui-react/locales/<code>`); language packs are loaded on demand and don't affect each other's bundle size. `en` is the built-in default baseline, always part of the main bundle, and doesn't need importing; any key missing from a pack falls back to its English default, key by key.
 
 Languages without an upstream translation for the messages this library uses (`crh-cyrl` / `crh-latn` / `vo`) and the translation-documentation pseudo-language `qqq` are not included. The full set of codes is in the installed package under `ooui-react/dist/locales/`.
 

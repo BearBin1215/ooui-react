@@ -77,7 +77,7 @@ Typing something outside the range — say `purple` — and pressing Enter still
 
 ## Sanitizing external values: pickValidTags
 
-The exported pure function `pickValidTags(values, { options?, allowedValues?, allowDuplicates? })` returns the **valid subset** of the given values — dropping values outside the legal range and duplicates (when `allowDuplicates` is off), using the same rules as the component (pass the component's own props to get a set complementary to `onInvalidTagsChange`). Use it to sanitize tags before backfilling external data into `value`, or before submitting. {/* deviations: dev-tag-valid-callback */}
+`onInvalidTagsChange` runs when the invalid tag set changes after mount. Use `pickValidTags(values, { options?, allowedValues?, allowDuplicates? })` to read the valid subset on mount or before submitting. It uses the same rules as the component. {/* deviations: dev-tag-valid-callback */}
 
 ## Input position and reordering
 

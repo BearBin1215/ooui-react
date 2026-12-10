@@ -5,6 +5,8 @@ import {
   useMemo,
   useRef,
   forwardRef,
+  type ForwardRefExoticComponent,
+  type RefAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEventHandler,
   type RefObject,
@@ -21,7 +23,6 @@ import {
 } from "../../mixins";
 import {
   findRelativeSelectableItem,
-  findScrollableContainer,
   isComposingKeyEvent,
   resolveOptionDisabled,
   scrollOptionIntoView,
@@ -177,19 +178,15 @@ export interface SelectInternalProps extends SelectProps {
    * MenuSelect传入菜单显隐；独立组合（SearchWidget输入框常驻驱动）不传即始终管理
    */
   focusOwnerActive?: boolean;
+
+  /** 是否允许高亮滚动；菜单在关闭或尚未定位时禁用，避免屏外坐标带动页面 */
+  scrollEnabled?: boolean;
 }
 
 // 实现说明：键盘行为对齐原版SelectWidget——聚焦后↑↓←→移动高亮（无高亮时回退选中项）、
 // Enter选中、Home/End/PageUp/PageDown可选、字符前缀跳转（1500ms缓冲）、Escape/Tab清除高亮
-/**
- * A selection list: a clickable set of options — the inner list of floating
- * components like Dropdown, and usable on its own.
- *
- * 选择列表：可点选的选项集合，既是 Dropdown 等浮层组件的内层列表，也可单独使用。
- *
- * @see https://ooui-react.pages.dev/components/select/
- */
-export const Select = forwardRef<HTMLDivElement, SelectInternalProps>(
+/** 供独立 Select、浮层菜单和 SearchWidget 共用的列表实现。 */
+export const SelectBase = forwardRef<HTMLDivElement, SelectInternalProps>(
   (
     {
       className,
@@ -208,6 +205,7 @@ export const Select = forwardRef<HTMLDivElement, SelectInternalProps>(
       listWrapsAround = true,
       focusOwnerRef,
       focusOwnerActive = true,
+      scrollEnabled = true,
       tabIndex,
       onKeyDown,
       onMouseLeave,
@@ -330,27 +328,21 @@ export const Select = forwardRef<HTMLDivElement, SelectInternalProps>(
     const OptionComponent: typeof MenuOption = outline ? OutlineOption : MenuOption;
 
     // 经useCallback稳定（内部读ref）：供高亮滚动的layout effect以稳定依赖引用。
-    // 滚动只在选项就近的可滚动容器内进行、不触达window（scrollOptionIntoView）：菜单收起时
-    // 面板停到屏外哨兵位，原生scrollIntoView会把整页拽到顶部，见该函数与dev-docs/DEVIATIONS.md。
+    // 菜单关闭或尚未定位时不滚动；其余情况滚动就近容器，包含页面本身。
     // 护栏只在实际发生滚动时置位并200ms后复位（对齐原版SelectWidget.scrollItemIntoView，
     // oojs-ui.js:7644-7651）：悬停高亮也经同一layout effect到达这里，但悬停目标始终在可视区
     // （delta=0），原版hover路径本就不滚动、不置位——无条件置位会把悬停导航冻结200ms
     const scrollItemIntoView = useCallback(
       (optionValue: string | number) => {
         const el = itemRefs.current.get(optionValue);
-        if (el) {
-          const container = findScrollableContainer(el);
-          const scrollTopBefore = container.scrollTop;
-          scrollOptionIntoView(el);
-          if (container.scrollTop !== scrollTopBefore) {
-            blockMouseOverEventsRef.current += 1;
-            window.setTimeout(() => {
-              blockMouseOverEventsRef.current -= 1;
-            }, 200);
-          }
+        if (scrollEnabled && el && scrollOptionIntoView(el)) {
+          blockMouseOverEventsRef.current += 1;
+          window.setTimeout(() => {
+            blockMouseOverEventsRef.current -= 1;
+          }, 200);
         }
       },
-      [itemRefs],
+      [scrollEnabled, itemRefs],
     );
 
     // 高亮项变化时滚动到可见区（对齐原版键盘导航的滚动行为）。统一在此处理而非仅在
@@ -578,4 +570,15 @@ export const Select = forwardRef<HTMLDivElement, SelectInternalProps>(
   },
 );
 
-Select.displayName = "Select";
+SelectBase.displayName = "Select";
+
+/**
+ * A selection list for standalone use or as part of a floating menu.
+ *
+ * 选择列表，可独立使用，也可组成浮层菜单。
+ *
+ * @see https://ooui-react.pages.dev/components/select/
+ */
+export const Select: ForwardRefExoticComponent<
+  SelectProps & RefAttributes<HTMLDivElement>
+> = SelectBase;

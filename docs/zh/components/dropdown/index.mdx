@@ -111,6 +111,9 @@ export default App;
 | `defaultValue` | 非受控初始选中值 | `string \| number` | — |
 | `onChange` | 选中值变更回调（值变化时触发） | `ChangeHandler<string \| number>` | — |
 | `label` | 无选中项时的占位文本，并参与可访问名称 | `ReactNode` | — |
+| `invisibleLabel` | 视觉隐藏标签，保留可访问名称 | `boolean` | `false` |
+| `title` | 标签上的提示文本。隐藏标签时默认用当前显示文本 | `string` | — |
+| `accessKey` | 触发元素的快捷键，在提示文本末尾显示键位 | `string` | — | {/* deviations: dev-dropdown-accesskey */}
 | `icon` | handle 前端的图标名 | `string` | — |
 | `disabled` | 是否禁用触发端（不可展开、键盘不可用） | `boolean` | `false` |
 | `tabIndex` | Tab 序，写在 handle 上（根元素不可聚焦） | `number \| null` | `0` |

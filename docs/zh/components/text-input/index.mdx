@@ -193,7 +193,7 @@ export default App;
 | `indicatorProps` | 指示器元素的附加属性 | `object` | — |
 | `...rest` | 原生 `div` 属性（`className`、`id`、`data-*` 等）直传根元素 | `HTMLAttributes<HTMLDivElement>` | — |
 
-`required` 为真时，本组件在原生 `<input>` 上同时输出 `aria-required`（原版只写原生 `required` 属性）。该行为覆盖继承自 TextInput 的组件（MultilineTextInput、NumberInput、ComboBoxInput 同样如此）；非文本形态（Dropdown、Checkbox、Radio、SelectFile）不输出。{/* deviations: dev-aria-required */}
+设置 `required` 时，TextInput、MultilineTextInput、NumberInput、ComboBoxInput 同时在原生输入元素上输出相应的 `aria-required="true"` 或 `"false"`。省略 `required` 时也省略该 ARIA 属性。 {/* deviations: dev-aria-required */}
 
 ## 另见
 

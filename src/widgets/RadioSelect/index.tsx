@@ -2,7 +2,6 @@ import {
   useState,
   forwardRef,
   type ChangeEvent,
-  type FocusEvent,
   type KeyboardEventHandler,
   type MouseEventHandler,
 } from "react";
@@ -31,6 +30,7 @@ import {
   useLatestRef,
   useCallbackByKey,
   useSelectableValues,
+  createSelectOnFocusHandler,
 } from "../../hooks";
 import type { WidgetProps } from "../Widget";
 
@@ -161,21 +161,13 @@ export const RadioSelect = forwardRef<HTMLDivElement, RadioSelectProps>(
       handleGroupKeyDown(e);
     };
 
-    /**
-     * 对齐原版SelectWidget.onFocus：Tab聚焦组根本身（内层radio/label均tabIndex=-1）且无选中项时，自动选中首个非禁用项
-     */
-    const handleFocus = (e: FocusEvent<HTMLDivElement>) => {
-      onFocus?.(e);
-      if (disabled || e.target !== e.currentTarget) {
-        return;
-      }
-      if (options.some((option) => option.value === currentValue)) {
-        return;
-      }
-      if (selectableValues.length) {
-        commit(selectableValues[0]);
-      }
-    };
+    const handleFocus = createSelectOnFocusHandler({
+      disabled,
+      hasSelection: options.some((option) => option.value === currentValue),
+      selectableValues,
+      onFocus,
+      onCommit: commit,
+    });
 
     // 选项级onChange的按值缓存：经ref读取最新实现，使RadioOption（memo化）的变更回调
     // 跨渲染稳定——改选一项时其余项浅比较跳过重渲染

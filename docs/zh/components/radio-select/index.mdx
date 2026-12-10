@@ -102,7 +102,7 @@ export default App;
 
 | 属性 | 描述 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `options` | 选项集，每项含 `value` 与 `children`（选项文本） | `RadioSelectOptionProps[]` | — |
+| `options` | 选项集，每项含 `value` 与 `children`（选项文本），可选 `disabled` 和 `flags` | `RadioSelectOptionProps[]` | — |
 | `value` | 当前选中值（受控，传入后即进入受控模式） | `string \| number` | — |
 | `defaultValue` | 非受控初始选中值 | `string \| number` | — |
 | `onChange` | 选中值变更回调（值优先，含原生事件） | `ChangeHandler<string \| number \| undefined, HTMLInputElement>` | — |
