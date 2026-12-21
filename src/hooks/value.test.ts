@@ -42,7 +42,7 @@ describe("resolveLayoutSelection（布局激活值的缺失/失效回退）", ()
 
   describe("fallback=firstSelectable（IndexLayout：对齐selectFirstSelectableTabPanel）", () => {
     it("失效时取首个非禁用项，而非邻近项", () => {
-      // 移除乙后剩甲/丙：首个可选是甲（原「原位置」规则也会取丙，已按原版改为甲）
+      // 移除乙后剩甲/丙：按firstSelectable规则取首个可选项甲
       expect(
         resolveLayoutSelection(
           "b",

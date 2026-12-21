@@ -1,7 +1,6 @@
 import type { MutableRefObject } from "react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
-import { tick } from "../testing";
 import { KEY_PRESS_BUFFER_MS } from "../utils";
 import { usePrefixSearchBuffer } from "./prefixSearch";
 
@@ -68,12 +67,18 @@ it("返回对象引用跨渲染稳定（消费方的effect以本对象为依赖�
 
 it("缓冲空闲KEY_PRESS_BUFFER_MS后自动清空，字符输入续期计时器", async () => {
   const { api } = await mount();
-  api.advance("a", VALUES, text, undefined);
-  await tick(1000);
-  // 续期：距首次推进已超过KEY_PRESS_BUFFER_MS时不因旧计时器清空
-  api.advance("p", VALUES, text, "apple");
-  await tick(KEY_PRESS_BUFFER_MS - 600);
-  expect(api.hasBuffer()).toBe(true);
-  // 末段改条件等待：固定sleep相对1500ms超时只剩200ms余量，CI抖动即假红
-  await expect.poll(() => api.hasBuffer(), { timeout: 2000 }).toBe(false);
+  vi.useFakeTimers();
+  try {
+    api.advance("a", VALUES, text, undefined);
+    await vi.advanceTimersByTimeAsync(1000);
+    // 续期后，旧计时器已取消；新计时器到期前1ms缓冲仍活跃
+    api.advance("p", VALUES, text, "apple");
+    await vi.advanceTimersByTimeAsync(KEY_PRESS_BUFFER_MS - 1);
+    expect(api.hasBuffer()).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(api.hasBuffer()).toBe(false);
+  } finally {
+    api.clear();
+    vi.useRealTimers();
+  }
 });

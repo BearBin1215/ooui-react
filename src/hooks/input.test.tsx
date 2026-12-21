@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
-import { expect, it, vi } from "vitest";
+import { act, useRef, useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
-import { clickElement, getTestId, tick } from "../testing";
+import { clickElement, getTestId } from "../testing";
 import { useLabelPadding, useValidityFlag } from "./input";
 
 /** label与input并排：input按label实测宽度预留内边距 */
@@ -95,44 +95,62 @@ it("label元素不存在时不预留内边距", async () => {
   expect(input.style.paddingRight).toBe("");
 });
 
-it("值变更防抖250ms后校验：窗口内不标记，窗口后标记", async () => {
-  const validate = vi.fn<(value: string) => boolean>(() => false);
-  const screen = await render(<ValidityHost validate={validate} />);
-  // 首值不校验（对齐原版构造期无change事件）
-  expect(getTestId(screen, "input").dataset.invalid).toBe("no");
+describe("useValidityFlag的防抖校验", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
 
-  clickElement(getTestId(screen, "to-b"));
-  await tick(150);
-  expect(getTestId(screen, "input").dataset.invalid).toBe("no");
-  await tick(200);
-  expect(getTestId(screen, "input").dataset.invalid).toBe("yes");
-});
+  const click = (element: Element) => {
+    act(() => {
+      clickElement(element);
+    });
+  };
+  const advanceTimers = async (ms: number) => {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  };
 
-it("连续变更只保留最后一次（防抖句柄跨渲染复用）", async () => {
-  const validate = vi.fn<(value: string) => boolean>(() => true);
-  const screen = await render(<ValidityHost validate={validate} />);
-  clickElement(getTestId(screen, "to-b"));
-  clickElement(getTestId(screen, "to-c"));
-  await tick(400);
-  expect(validate).toHaveBeenCalledTimes(1);
-  expect(validate).toHaveBeenCalledWith("c");
-});
+  it("值变更防抖250ms后校验：窗口内不标记，窗口到期时标记", async () => {
+    const validate = vi.fn<(value: string) => boolean>(() => false);
+    const screen = await render(<ValidityHost validate={validate} />);
+    // 首值不校验（对齐原版构造期无change事件）
+    expect(getTestId(screen, "input").dataset.invalid).toBe("no");
 
-it("自定义validate返回Promise：决议false与拒绝都标记为非法，决议true不标记", async () => {
-  const rejected = await render(<ValidityHost validate={() => Promise.resolve(false)} />);
-  clickElement(getTestId(rejected, "to-b"));
-  await tick(400);
-  expect(getTestId(rejected, "input").dataset.invalid).toBe("yes");
+    click(getTestId(screen, "to-b"));
+    await advanceTimers(249);
+    expect(getTestId(screen, "input").dataset.invalid).toBe("no");
+    await advanceTimers(1);
+    expect(getTestId(screen, "input").dataset.invalid).toBe("yes");
+  });
 
-  const throws = await render(
-    <ValidityHost validate={() => Promise.reject(new Error("校验失败"))} />,
-  );
-  clickElement(getTestId(throws, "to-b"));
-  await tick(400);
-  expect(getTestId(throws, "input").dataset.invalid).toBe("yes");
+  it("连续变更只保留最后一次（防抖句柄跨渲染复用）", async () => {
+    const validate = vi.fn<(value: string) => boolean>(() => true);
+    const screen = await render(<ValidityHost validate={validate} />);
+    click(getTestId(screen, "to-b"));
+    click(getTestId(screen, "to-c"));
+    await advanceTimers(250);
+    expect(validate).toHaveBeenCalledTimes(1);
+    expect(validate).toHaveBeenCalledWith("c");
+  });
 
-  const valid = await render(<ValidityHost validate={() => Promise.resolve(true)} />);
-  clickElement(getTestId(valid, "to-b"));
-  await tick(400);
-  expect(getTestId(valid, "input").dataset.invalid).toBe("no");
+  it("自定义validate返回Promise：决议false与拒绝都标记为非法，决议true不标记", async () => {
+    const rejected = await render(
+      <ValidityHost validate={() => Promise.resolve(false)} />,
+    );
+    click(getTestId(rejected, "to-b"));
+    await advanceTimers(250);
+    expect(getTestId(rejected, "input").dataset.invalid).toBe("yes");
+
+    const throws = await render(
+      <ValidityHost validate={() => Promise.reject(new Error("校验失败"))} />,
+    );
+    click(getTestId(throws, "to-b"));
+    await advanceTimers(250);
+    expect(getTestId(throws, "input").dataset.invalid).toBe("yes");
+
+    const valid = await render(<ValidityHost validate={() => Promise.resolve(true)} />);
+    click(getTestId(valid, "to-b"));
+    await advanceTimers(250);
+    expect(getTestId(valid, "input").dataset.invalid).toBe("no");
+  });
 });
